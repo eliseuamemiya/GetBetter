@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- GetBetter: monograma "GB" con la fuente del título (Super Kidboys).
+       "G" clara (plateada) y "B" verde con contorno, sobre placa grafito.
+       La fuente se carga desde ../fonts/super-kidboys.ttf (abre este SVG desde la carpeta assets). -->
+  <style>
+    @font-face { font-family: "GB Title"; src: url("../fonts/super-kidboys.ttf") format("truetype"); }
+    .t { font-family: "GB Title", sans-serif; font-size: 150px; text-anchor: middle; paint-order: stroke fill; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4048"/>
+      <stop offset="1" stop-color="#1b1d21"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d3d8de"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <!-- placa redondeada grafito -->
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#plate)" stroke="#121417" stroke-width="3"/>
+  <rect x="11" y="11" width="234" height="234" rx="55" fill="none" stroke="#ffffff" stroke-width="2" opacity=".10"/>
+  <!-- G (Get) clara y B (Better) verde -->
+  <g filter="url(#soft)">
+    <text class="t" x="84" y="176" fill="url(#silver)" stroke="#e9ecef" stroke-width="5">G</text>
+    <text class="t" x="174" y="184" fill="#acff3c" stroke="#3f6b08" stroke-width="11">B</text>
+  </g>
+</svg>

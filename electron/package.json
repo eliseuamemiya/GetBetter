@@ -1,0 +1,15 @@
+{
+  "name": "getbetter",
+  "productName": "GetBetter",
+  "version": "2.0.0",
+  "description": "GetBetter — aim trainer para Valorant",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.6.0"
+  }
+}

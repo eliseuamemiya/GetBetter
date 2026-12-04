@@ -1,0 +1,20 @@
+# Dependencias (se instalan con npm en electron/)
+node_modules/
+
+# Salidas de compilación (las genera build\build.ps1)
+build/_tmp/
+build/_helper/
+*.zip
+
+# Modelo original de Blender (45 MB): el juego usa la versión reducida de assets/ y glock-model.js
+*.blend
+*.blend1
+
+# Ajustes y datos locales
+ajustes.json
+settings.js
+
+# Sistema / editores
+Thumbs.db
+desktop.ini
+.vscode/

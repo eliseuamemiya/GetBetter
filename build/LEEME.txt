@@ -1,0 +1,58 @@
+GETBETTER — Gridshot / Microshot / Spidershot / Tracking / Peek Range
+======================================================================
+
+CÓMO ABRIRLO
+  Descomprime el zip y haz doble clic en GetBetter.exe (dentro de la carpeta
+  GetBetter-Portable). No hay que instalar nada y funciona sin internet.
+  IMPORTANTE: GetBetter.exe necesita los demás archivos de su carpeta; no lo saques
+  de ella. Si quieres un acceso directo: clic derecho en GetBetter.exe >
+  "Enviar a" > "Escritorio (crear acceso directo)".
+  Se abre en su propia ventana a pantalla completa (motor Electron/Chromium incluido).
+  F11 sale de la pantalla completa (o vuelve a ella).
+
+  La primera vez Windows puede avisar "Windows protegió su PC" porque el
+  .exe no está firmado: pulsa "Más información" > "Ejecutar de todas formas".
+
+MÚSICA DE INICIO
+  Suena al abrir el programa (50% de volumen). Se silencia con el altavoz de la
+  esquina del menú o en Ajustes > Sonido. Se corta sola si usas Spotify o empiezas
+  un entrenamiento.
+
+CERRARLO
+  Botón ⏻ en el menú principal y en el del Peek Range (o Alt+F4).
+
+PRIMEROS PASOS
+  1. Pon tu sensibilidad de Valorant tal cual (el DPI solo es para ver tus cm/360).
+  2. Juega en pantalla completa para que la sensación sea idéntica (FOV 103°).
+  3. Esc = pausa. Para volver tras Alt+Tab, haz clic en la ventana.
+
+MINI-REPRODUCTOR DE SPOTIFY
+  Abajo a la izquierda, en el menú, los resultados y la pausa (en partida se oculta).
+  Controla la app de Spotify de tu PC con la cuenta que tengas iniciada en ella:
+  canción, artista, carátula, anterior / reproducir-pausa / siguiente.
+  Usa los controles multimedia de Windows: no hace falta Premium ni iniciar sesión aquí.
+  Si Spotify no está abierto, el botón "Abrir" lo abre.
+  Pasa el ratón por encima para ver la barra de volumen: cambia solo el volumen
+  de Spotify (el del Mezclador de volumen de Windows), no el de Valorant ni el del PC.
+
+JUNTO A VALORANT
+  - Es una ventana propia (Electron) más un pequeño ayudante (GetBetterHelper.exe)
+    con un servidor local en 127.0.0.1 (no accesible desde fuera del PC): no inyecta
+    nada, no lee la memoria del juego, no toca ni simula el ratón ni el teclado y no
+    instala drivers.
+  - Cuando cambias a Valorant (o minimizas GetBetter) se pausa, deja de dibujar y
+    suspende todo su audio: casi 0% de CPU y GPU. Al volver, sigue donde estaba.
+  - En Peek Range deja "Gráficos: Rendimiento" (por defecto) si lo tienes abierto
+    a la vez que juegas.
+  - Valorant en "Pantalla completa en ventana" hace el Alt+Tab instantáneo.
+
+DÓNDE SE GUARDA
+  %LOCALAPPDATA%\GetBetter\ajustes.json  (sensibilidad, DPI, mira, gráficos,
+  estadísticas y récords). Se guarda solo cada vez que cambias algo y al cerrar,
+  y se carga al abrir. Para pasar tus ajustes a otro PC, copia ese archivo.
+  Para desinstalar: borra la carpeta GetBetter-Portable y %LOCALAPPDATA%\GetBetter.
+
+FUENTES
+  Syne, Space Grotesk y Space Mono (SIL Open Font License), incluidas.
+  Título del estilo Clásico: Super Kidboys (aportada por el usuario; revisa su
+  licencia antes de publicar).

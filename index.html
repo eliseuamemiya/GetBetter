@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetBetter</title>
+<style>
+  :root {
+    --bg: #0f1116; --panel: #171a21ee; --line: #2a2f3a; --text: #e8ebf0; --muted: #8b93a3;
+    --accent: #ff4655; --accent2: #17e3b4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.4 "Segoe UI", system-ui, sans-serif; overflow: hidden; user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #hud { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 28px;
+    font-variant-numeric: tabular-nums; pointer-events: none; color: #22252b; }
+  #hud div { text-align: center; } #hud b { display: block; font-size: 22px; }
+  #hud span { color: #6b7280; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  #fps { position: fixed; right: 10px; bottom: 8px; color: #6b7280; font-size: 11px; pointer-events: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: #0008; backdrop-filter: blur(2px); }
+  .hidden { display: none !important; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px;
+    width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
+  h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .04em; } h1 em { color: var(--accent); font-style: normal; }
+  h2 { margin: 18px 0 8px; font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  .sub { color: var(--muted); margin: 0 0 8px; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; background: #0003; }
+  .mode.sel { border-color: var(--accent); background: #ff465518; }
+  .mode b { display: block; } .mode small { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+  input, select { background: #0006; color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+    padding: 6px 8px; font: inherit; }
+  input[type=color] { padding: 2px; height: 32px; }
+  .row { display: flex; gap: 10px; margin-top: 18px; }
+  button { flex: 1; border: 0; border-radius: 8px; padding: 11px; font: 600 15px inherit; font-family: inherit;
+    cursor: pointer; background: var(--accent); color: #fff; }
+  button.ghost { background: #ffffff12; color: var(--text); }
+  .info { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .warn { color: #ffb84d; font-size: 12px; margin-top: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .stat { background: #0004; border-radius: 8px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .best { color: var(--accent2); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  td, th { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; } td:first-child, th:first-child { text-align: left; }
+  kbd { background: #ffffff18; border-radius: 4px; padding: 0 5px; font-size: 11px; }
+</style>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme-underground.css">
+<script src="uitheme.js"></script>
+<link rel="icon" type="image/png" href="favicon.png">
+<!-- ajustes guardados en disco por GetBetter.exe (sin el .exe no existen y se ignoran) -->
+<script src="settings.js" onerror="void 0"></script>
+<script src="persist.js"></script>
+<script src="i18n.js"></script>
+<script src="countdown.js"></script>
+<script src="swatches.js"></script>
+<script src="host.js"></script>
+<script src="clicks.js"></script>
+<script src="crosshair.js"></script>
+<script src="settings-ui.js"></script>
+<!-- música de inicio (solo en la pantalla principal) -->
+<script src="intro-sound.js" onerror="void 0"></script>
+<script src="intro.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hidden">
+  <div><b id="hTime">60.0</b><span>Tiempo</span></div>
+  <div><b id="hScore">0</b><span>Score</span></div>
+  <div><b id="hAcc">100%</b><span>Precisión</span></div>
+  <div><b id="hKps">0.00</b><span>Kills/s</span></div>
+</div>
+<div id="fps"></div>
+
+<!-- MENU -->
+<div id="menu" class="overlay">
+  <div class="card">
+    <button id="introMuteBtn" class="iconBtn" title="Silenciar música de inicio" aria-label="Silenciar música de inicio"></button>
+    <h1 class="logo">Get<em>Better</em></h1>
+
+    <h2>Selecciona modo</h2>
+    <div class="modes" id="modes">
+      <div class="mode" data-mode="gridshot"><i>01</i><b>Gridshot</b><small>Flicks rápidos</small></div>
+      <div class="mode" data-mode="microshot"><i>02</i><b>Microshot</b><small>Precisión fina</small></div>
+      <div class="mode" data-mode="spidershot"><i>03</i><b>Spidershot</b><small>Flicks largos</small></div>
+      <div class="mode" data-mode="tracking"><i>04</i><b>Tracking</b><small>Sigue al objetivo</small></div>
+      <div class="mode wide" id="rangeLink"><i>05</i><b>Peek Range <span class="go">→</span></b><small>3D · A/D · pistola</small></div>
+    </div>
+
+    <div class="row actions">
+      <button id="startBtn" class="start">Empezar <kbd>Espacio</kbd></button>
+      <button id="setBtn" class="ghost icon" title="Ajustes" aria-label="Ajustes">⚙</button>
+      <button id="fsBtn" class="ghost icon" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+      <button class="ghost icon quit" data-quit title="Cerrar GetBetter" aria-label="Cerrar GetBetter">⏻</button>
+    </div>
+    <div class="warn hidden" id="rawWarn">⚠ Este navegador no permite input crudo: desactiva “Mejorar precisión del puntero” en Windows para evitar aceleración.</div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="overlay hidden">
+  <div class="card">
+    <h1 id="rTitle">Resultado</h1>
+    <p class="sub" id="rSub"></p>
+    <div class="stats" id="rStats"></div>
+    <!-- historial: solo al final de cada sesión, como información extra -->
+    <h2>Últimas sesiones <span id="bestLabel" class="best"></span></h2>
+    <table id="hist" class="hist"></table>
+    <div class="row">
+      <button id="againBtn">Repetir  (Espacio)</button>
+      <button id="menuBtn" class="ghost">Menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="pause" class="overlay hidden">
+  <div class="card" style="text-align:center">
+    <h1>Pausa</h1>
+    <p class="sub">Haz clic para continuar</p>
+    <div class="row"><button id="resumeBtn">Continuar</button><button id="pSetBtn" class="ghost">⚙ Ajustes</button><button id="quitBtn" class="ghost">Terminar</button></div>
+  </div>
+</div>
+
+<!-- AJUSTES: desde el menú o la pausa; todo se aplica y se guarda al momento. Pestañas y filas: settings-ui.js -->
+<div id="settings" class="overlay hidden">
+  <div class="card settingsCard">
+    <div class="sHead"><h1>Ajustes</h1><button id="setDone">Listo</button></div>
+    <div class="stabs">
+      <button data-tab="general">General</button>
+      <button data-tab="aim">Mira y sensibilidad</button>
+      <button data-tab="gfx">Gráficos</button>
+      <button data-tab="sound">Sonido</button>
+    </div>
+
+    <div class="spane" data-pane="general">
+      <div class="sgroup"><h2>General</h2>
+        <div class="srow"><span class="sl">Idioma</span><div class="sc"><select id="lang" class="seg"><option value="en">English</option><option value="es">Español</option><option value="pt">Português (Brasil)</option></select></div></div>
+      </div>
+      <div class="sgroup"><h2>Partida</h2>
+        <div class="srow"><span class="sl">Duración</span><div class="sc"><select id="duration" class="seg"><option value="30">30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="0">Infinito — hasta Esc</option></select></div></div>
+        <div class="srow"><span class="sl">Tamaño del objetivo</span><div class="sc sval"><input id="scale" type="range" min="0.4" max="2" step="0.05"><b id="scaleLbl" class="rv">100%</b></div></div>
+      </div>
+      <div class="sgroup"><h2>Controles</h2>
+        <div class="srow"><span class="sl">Teclas</span><div class="sc info keys"><kbd>Esc</kbd> pausa · <kbd>R</kbd> re-centrar · <kbd>Espacio</kbd> empezar/reiniciar</div></div>
+        <div class="srow"><span class="sl">Al volver de Valorant</span><div class="sc info">Alt+Tab y haz clic para continuar</div></div>
+      </div>
+    </div>
+
+    <div class="spane" data-pane="aim">
+      <div class="sgroup"><h2>Sensibilidad</h2>
+        <div class="srow"><span class="sl">Sensibilidad de Valorant</span><div class="sc"><input id="sens" type="number" step="0.001" min="0.01"></div></div>
+        <div class="srow"><span class="sl">DPI del ratón (solo para cm/360)</span><div class="sc"><input id="dpi" type="number" step="50" min="100"></div></div>
+        <div class="srow"><span class="sl">Equivalencias</span><div class="sc info" id="sensInfo"></div></div>
+      </div>
+      <div id="xhPanel"></div>
+    </div>
+
+    <div class="spane" data-pane="gfx">
+      <div class="sgroup"><h2>Interfaz</h2>
+        <div class="srow"><span class="sl">Estilo</span><div class="sc"><select id="uiTheme" class="seg"><option value="underground">Underground — oscuro</option><option value="classic">Clásico — claro</option></select></div></div>
+        <div class="srow"><span class="sl">Animaciones</span><div class="sc"><select id="motion" class="seg"><option value="auto">Según Windows</option><option value="full">Completas</option><option value="reduced">Mínimas</option></select></div></div>
+      </div>
+      <div class="sgroup"><h2>Colores</h2>
+        <div class="srow"><span class="sl">Color de los blancos</span><div class="sc"><input id="tColor" type="color"><span class="swatches" data-for="tColor" data-presets="target"></span></div></div>
+        <div class="srow"><span class="sl">Color del fondo</span><div class="sc"><input id="bgColor" type="color"><span class="swatches" data-for="bgColor"></span></div></div>
+      </div>
+    </div>
+
+    <div class="spane" data-pane="sound">
+      <div class="sgroup"><h2>Sonido</h2>
+        <div class="srow"><span class="sl">Volumen</span><div class="sc sval"><input id="volume" type="range" min="0" max="1" step="0.05"><b class="rv" data-pct></b></div></div>
+        <div class="srow"><span class="sl">Música de inicio</span><div class="sc"><select id="introOn" class="seg"><option value="1">Activada (50%)</option><option value="0">Silenciada</option></select></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================== Constantes de Valorant ==================
+   Valorant: 0.07 grados por "count" del ratón × sensibilidad.
+   FOV horizontal 103° en 16:9  ->  FOV vertical ≈ 70.53°.
+   Usamos el FOV vertical para que la escala angular sea idéntica
+   en cualquier tamaño/aspecto de ventana. */
+const YAW_PER_COUNT = 0.07;
+const VFOV = 2 * Math.atan(Math.tan((103 / 2) * Math.PI / 180) * 9 / 16);
+const DEG = Math.PI / 180;
+const WALL_D = 10;          // distancia de la pared de objetivos
+const NEAR = 0.05;
+
+/* ================== Ajustes ================== */
+// Radio angular base (grados) de cada modo a tamaño 100%. Gridshot ≈ tamaño de Aimlabs.
+const BASE_RADIUS = { gridshot: 2.0, microshot: 0.6, spidershot: 1.4, tracking: 1.6 };
+const DEFAULTS = { mode: "gridshot", sens: 0.35, dpi: 800, duration: 60, scale: 1, volume: 0.4,
+  tColor: "#acff3c", bgColor: "#f4f4f4", introOn: 1 };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const S = Object.assign({}, DEFAULTS, store.get("aim.settings", {}));
+// colores por defecto de versiones anteriores -> verde de marca (si el usuario eligió otro, se respeta)
+if (S.tColor === "#17e3b4" || S.tColor === "#d7262f") S.tColor = DEFAULTS.tColor;
+const $ = id => document.getElementById(id);
+const fields = ["sens", "dpi", "duration", "scale", "volume", "tColor", "bgColor", "introOn"];
+
+function loadUI() {
+  for (const f of fields) $(f).value = S[f];
+  document.querySelectorAll(".mode").forEach(m => m.classList.toggle("sel", m.dataset.mode === S.mode));
+  updateSensInfo();
+}
+function readUI() {
+  for (const f of fields) {
+    const el = $(f);
+    S[f] = (el.type === "color") ? el.value : parseFloat(el.value);
+    if (!isFinite(S[f]) && el.type !== "color") S[f] = DEFAULTS[f];
+  }
+  store.set("aim.settings", S); updateSensInfo();
+}
+function updateSensInfo() {
+  const sens = parseFloat($("sens").value) || DEFAULTS.sens, dpi = parseFloat($("dpi").value) || 800;
+  $("scaleLbl").textContent = Math.round((parseFloat($("scale").value) || 1) * 100) + "%";
+  const cm360 = 360 / (YAW_PER_COUNT * sens) / dpi * 2.54;
+  $("sensInfo").textContent = `eDPI ${Math.round(sens * dpi)} · ${cm360.toFixed(1)} cm/360 · ${(YAW_PER_COUNT * sens).toFixed(4)}°/count`;
+}
+fields.forEach(f => $(f).addEventListener("input", readUI));
+setTimeout(GBSwatches);   // muestras de color del fondo (después de cargar los valores)
+
+// Música de inicio: icono de altavoz en el menú + opción en Ajustes (los dos van sincronizados)
+const ICON_SPK = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const ICON_MUTE = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function syncIntroUI() {
+  const m = window.GBIntro ? GBIntro.isMuted() : S.introOn === 0;
+  S.introOn = m ? 0 : 1; $("introOn").value = S.introOn;
+  const b = $("introMuteBtn"); b.innerHTML = m ? ICON_MUTE : ICON_SPK; b.classList.toggle("muted", m);
+  b.title = m ? T("Activar música de inicio") : T("Silenciar música de inicio");
+}
+$("introMuteBtn").onclick = () => { if (window.GBIntro) GBIntro.setMuted(!GBIntro.isMuted()); syncIntroUI(); };
+$("introOn").addEventListener("input", () => { if (window.GBIntro) GBIntro.setMuted($("introOn").value === "0"); syncIntroUI(); });
+document.addEventListener("gb-intro-muted", syncIntroUI);
+syncIntroUI();
+// al cambiar de idioma: guardar en S (para no pisarlo) y redibujar los textos generados
+document.addEventListener("gb-lang", () => { S.lang = GBI18n.lang; loadUI(); syncIntroUI(); });
+// al cambiar de estilo la sala puede cambiar de color (ver uitheme.js): sincronizar para no pisarlo
+// la mira se guarda desde crosshair.js: mantener S al día para no pisarla al guardar otros ajustes
+document.addEventListener("gb-crosshair", e => { S.xh = e.detail; });
+document.addEventListener("gb-motion", () => { S.motion = store.get("aim.settings", {}).motion; });
+document.addEventListener("gb-theme", () => {
+  const st = store.get("aim.settings", {}); S.uiTheme = st.uiTheme; S.bgColor = st.bgColor || S.bgColor;
+  $("bgColor").value = S.bgColor; $("bgColor").dispatchEvent(new Event("input"));
+});
+// al entrar en el Peek Range la música de inicio se apaga "ahogándose" (filtro quitando agudos) y luego cambia de página
+$("rangeLink").addEventListener("click", async () => {
+  if (window.GBIntro && GBIntro.isPlaying()) await GBIntro.muffleOut(1200);
+  location.href = "range.html";
+});
+document.querySelectorAll(".mode[data-mode]").forEach(m => m.addEventListener("click", () => {
+  S.mode = m.dataset.mode; store.set("aim.settings", S); loadUI();
+}));
+
+/* ================== Canvas ================== */
+const cv = $("c");
+const ctx = cv.getContext("2d", { alpha: false, desynchronized: true });
+let W = 0, H = 0, DPR = 1, F = 1; // F = distancia focal en px
+function resize() {
+  DPR = window.devicePixelRatio || 1;
+  W = Math.round(innerWidth * DPR); H = Math.round(innerHeight * DPR);
+  cv.width = W; cv.height = H;
+  F = (H / 2) / Math.tan(VFOV / 2);
+}
+addEventListener("resize", resize); resize();
+
+/* ================== Cámara e input crudo ================== */
+const cam = { yaw: 0, pitch: 0 };
+let rawSupported = true;
+
+function onMove(e) {
+  if (document.pointerLockElement !== cv || !game.running) return;
+  const k = YAW_PER_COUNT * S.sens * DEG;
+  cam.yaw += e.movementX * k;
+  cam.pitch -= e.movementY * k;
+  const lim = 89 * DEG;
+  if (cam.pitch > lim) cam.pitch = lim; if (cam.pitch < -lim) cam.pitch = -lim;
+}
+// pointerrawupdate entrega cada movimiento sin esperar al frame (menos latencia)
+if ("onpointerrawupdate" in window) document.addEventListener("pointerrawupdate", onMove);
+else document.addEventListener("mousemove", onMove);
+
+async function lockPointer() {
+  try {
+    await cv.requestPointerLock({ unadjustedMovement: true }); // input crudo, sin aceleración de Windows
+  } catch (err) {
+    if (err && err.name === "NotSupportedError") {
+      rawSupported = false; $("rawWarn").classList.remove("hidden");
+      try { await cv.requestPointerLock(); } catch {}
+    }
+  }
+}
+document.addEventListener("pointerlockchange", () => {
+  if (document.pointerLockElement !== cv && game.running && !game.paused) pauseGame();
+});
+
+/* Proyección: mundo -> cámara -> pantalla */
+function toCam(x, y, z) {
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+  const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+  return [x1, y2, z2];
+}
+function project(c) { return [W / 2 + F * c[0] / c[2], H / 2 - F * c[1] / c[2]]; }
+// posición en la pared a partir de ángulos (grados)
+function wallPos(yawDeg, pitchDeg) {
+  return { x: WALL_D * Math.tan(yawDeg * DEG), y: WALL_D * Math.tan(pitchDeg * DEG) / Math.cos(yawDeg * DEG), z: WALL_D };
+}
+
+/* ================== Audio ================== */
+let actx = null;
+/* Sonido suave tipo "toc": onda senoidal con caída de tono, pasada por un filtro paso-bajo */
+/* Tracking: zumbido suave que suena SOLO mientras la mira está sobre la bola.
+   Un par de osciladores siempre encendidos con volumen 0; al entrar/salir de la bola el volumen
+   sube/baja en ~15 ms (sin chasquidos). Así suena al instante y no cuesta nada mantenerlo. */
+const hum = { gain: null, on: false };
+function humEnsure() {
+  if (hum.gain) return;
+  actx = actx || new AudioContext();
+  // "vibración" suave: tono grave (110 Hz + armónico) que tiembla 24 veces por segundo (como un ronroneo),
+  // pasado por un filtro que quita casi todos los agudos. Se nota, pero no molesta.
+  const g = actx.createGain(); g.gain.value = 0;
+  const f = actx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 240; f.Q.value = 0.3;
+  const trem = actx.createGain(); trem.gain.value = 0.7;             // base del temblor
+  const lfo = actx.createOscillator(), lfoDepth = actx.createGain();
+  lfo.type = "sine"; lfo.frequency.value = 18; lfoDepth.gain.value = 0.25;   // temblor más lento y sutil
+  lfo.connect(lfoDepth).connect(trem.gain); lfo.start();
+  for (const [freq, type, v] of [[110, "sine", 1], [220, "triangle", 0.35], [55, "sine", 0.5]]) {
+    const o = actx.createOscillator(), og = actx.createGain();
+    o.type = type; o.frequency.value = freq; og.gain.value = v;
+    o.connect(og).connect(trem); o.start();
+  }
+  trem.connect(f).connect(g).connect(actx.destination); hum.gain = g;
+}
+function humSet(on) {
+  if (on === hum.on && (on || !hum.gain)) return;
+  hum.on = on;
+  try {
+    if (on) { if (S.volume <= 0) return; humEnsure(); if (actx.state === "suspended") actx.resume(); }
+    if (!hum.gain) return;
+    // apenas perceptible: lo justo para notar que estás sobre la bola (entrada/salida muy suave)
+    hum.gain.gain.setTargetAtTime(on ? S.volume * 0.025 : 0, actx.currentTime, 0.04);
+  } catch {}
+}
+function beep(freq, dur, vol = 1, cutoff = 1400, endFreq = freq * 0.6) {
+  if (S.volume <= 0) return;
+  try {
+    actx = actx || new AudioContext();
+    const t0 = actx.currentTime;
+    const o = actx.createOscillator(), f = actx.createBiquadFilter(), g = actx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(freq, t0);
+    o.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+    f.type = "lowpass"; f.frequency.value = cutoff; f.Q.value = 0.5;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(S.volume * 0.07 * vol, t0 + 0.004); // ataque corto, sin "click"
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(f).connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch {}
+}
+
+/* ================== Juego ================== */
+const game = { running: false, paused: false, mode: "gridshot", targets: [], t: 0, dur: 60,
+  hits: 0, misses: 0, score: 0, lastKill: 0, ttks: [], onTime: 0, totalTime: 0, particles: [], spiderCenter: false };
+
+function radiusDeg() { return BASE_RADIUS[game.mode] * S.scale; }
+function radiusFromSize(deg) { return WALL_D * Math.tan(deg * DEG); }
+
+function freeCell(cols, rows, spanX, spanY) {
+  const occupied = new Set(game.targets.map(t => t.cell));
+  const opts = [];
+  for (let i = 0; i < cols * rows; i++) if (!occupied.has(i) && i !== game.lastCell) opts.push(i);
+  const cell = opts[Math.floor(Math.random() * opts.length)];
+  const cx = cell % cols, cy = Math.floor(cell / cols);
+  const yaw = -spanX + (2 * spanX) * (cx / (cols - 1));
+  const pitch = -spanY + (2 * spanY) * (cy / (rows - 1));
+  return { cell, ...wallPos(yaw, pitch) };
+}
+
+function spawn() {
+  const m = game.mode, rd = radiusDeg();
+  if (m === "gridshot") {
+    // la rejilla se abre si las bolas son grandes, para que nunca se solapen
+    const p = freeCell(5, 4, Math.max(13, rd * 4.6), Math.max(8, rd * 3.45));
+    game.targets.push({ ...p, r: radiusFromSize(rd), born: game.t });
+  } else if (m === "microshot") {
+    const yaw = (Math.random() * 2 - 1) * 14, pitch = (Math.random() * 2 - 1) * 8;
+    game.targets.push({ ...wallPos(yaw, pitch), r: radiusFromSize(rd), born: game.t });
+  } else if (m === "spidershot") {
+    game.spiderCenter = !game.spiderCenter;
+    let p;
+    if (game.spiderCenter) p = wallPos(0, 0);
+    else { const a = Math.random() * Math.PI * 2, d = 12 + Math.random() * 18; p = wallPos(Math.cos(a) * d, Math.sin(a) * d * 0.55); }
+    game.targets.push({ ...p, r: radiusFromSize(rd), born: game.t });
+  } else if (m === "tracking") {
+    game.targets.push({ ...wallPos(0, 0), r: radiusFromSize(rd), born: game.t,
+      vx: 0, dir: 1, nextTurn: 0, yawA: 0, pitchA: 0 });
+  }
+}
+
+function startGame() {
+  if (document.activeElement) document.activeElement.blur();
+  readUI();
+  game.mode = S.mode; game.dur = S.duration; game.t = 0; game.hits = 0; game.misses = 0; game.score = 0;
+  game.lastKill = 0; game.ttks = []; game.onTime = 0; game.totalTime = 0; game.targets = []; game.particles = [];
+  game.lastCell = -1; game.spiderCenter = false;
+  cam.yaw = 0; cam.pitch = 0;
+  const n = game.mode === "gridshot" ? 3 : 1;
+  for (let i = 0; i < n; i++) spawn();
+  game.running = true; game.paused = false;
+  show(null); $("hud").classList.remove("hidden");
+  lockPointer();
+  last = performance.now();
+  if (window.GBIntro) GBIntro.stop(500);   // la música de inicio no se mezcla con el entrenamiento
+  // 3 · 2 · 1 · ¡YA!: el tiempo no corre ni cuentan los clics hasta que acaba
+  GBCountdown.start(n => n ? beep(660, 0.12, 2.2, 3200, 660) : beep(1320, 0.22, 2.6, 5000, 1320));
+}
+function pauseGame() { game.paused = true; humSet(false); show("pause"); }
+function resumeGame() { game.paused = false; show(null); lockPointer(); last = performance.now(); }
+function endGame() {
+  GBCountdown.cancel(); humSet(false);
+  game.running = false; $("hud").classList.add("hidden");
+  if (document.pointerLockElement) document.exitPointerLock();
+  const r = summary();
+  const hist = store.get("aim.history", []);
+  const prevBest = hist.filter(h => h.mode === r.mode && h.dur === r.dur && h.scale === r.scale).reduce((a, h) => Math.max(a, h.score), 0);
+  if (game.t >= 3) { hist.unshift(r); store.set("aim.history", hist.slice(0, 200)); }
+  $("rTitle").textContent = `${labelMode(r.mode)} — ${r.score}`;
+  $("rSub").innerHTML = r.score > prevBest && prevBest > 0 ? `<span class="best">${T("¡Nuevo récord! (anterior {0})", prevBest)}</span>` : (prevBest ? T("Récord: {0}", prevBest) : T("Primera partida en esta configuración"));
+  const items = r.mode === "tracking"
+    ? [["Score", r.score], [T("En objetivo"), r.acc + "%"], [T("Tiempo"), r.time + "s"]]
+    : [["Score", r.score], [T("Aciertos"), r.hits], [T("Fallos"), r.misses], [T("Precisión"), r.acc + "%"], ["Kills/s", r.kps], [T("TTK medio"), r.ttk + " ms"]];
+  $("rStats").innerHTML = items.map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+  renderHistory(game.t >= 3 ? r.date : 0);
+  show("results");
+}
+function summary() {
+  const shots = game.hits + game.misses;
+  const tracking = game.mode === "tracking";
+  return {
+    date: Date.now(), mode: game.mode, dur: game.dur, scale: S.scale, sens: S.sens,
+    score: Math.max(0, Math.round(game.score)), hits: game.hits, misses: game.misses,
+    acc: tracking ? Math.round(100 * game.onTime / Math.max(game.totalTime, 1e-6)) : (shots ? Math.round(100 * game.hits / shots) : 0),
+    kps: (game.hits / Math.max(game.t, 1e-6)).toFixed(2),
+    ttk: game.ttks.length ? Math.round(1000 * game.ttks.reduce((a, b) => a + b, 0) / game.ttks.length) : 0,
+    time: game.t.toFixed(1)
+  };
+}
+const labelMode = m => ({ gridshot: "Gridshot", microshot: "Microshot", spidershot: "Spidershot", tracking: "Tracking" })[m];
+
+function renderHistory(fresh) {
+  const hist = store.get("aim.history", []).filter(h => h.mode === S.mode);
+  const best = hist.reduce((a, h) => Math.max(a, h.score), 0);
+  $("bestLabel").textContent = best ? T("· récord {0}: {1}", labelMode(S.mode), best) : "";
+  if (!hist.length) { $("hist").innerHTML = `<tr><td style="color:var(--muted)">${T("Aún no hay partidas de {0}.", labelMode(S.mode))}</td></tr>`; return; }
+  $("hist").innerHTML = `<tr><th>${T("Fecha")}</th><th>Score</th><th>${T("Precisión")}</th><th>Kills/s</th><th>Sens</th><th>${T("Tamaño")}</th><th>Dur.</th></tr>` +
+    hist.slice(0, 5).map(h => `<tr${h.date === fresh ? ' class="new"' : ""}><td>${new Date(h.date).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</td><td>${h.score}</td><td>${h.acc}%</td><td>${h.kps}</td><td>${h.sens}</td><td>${h.scale ? Math.round(h.scale * 100) + "%" : "—"}</td><td>${h.dur || "∞"}s</td></tr>`).join("");
+}
+
+/* ¿La mira (centro de la cámara) está sobre el objetivo? Prueba angular exacta. */
+function aimingAt(t) {
+  const c = toCam(t.x, t.y, t.z);
+  const d = Math.hypot(c[0], c[1], c[2]);
+  if (c[2] <= 0) return false;
+  const ang = Math.acos(Math.min(1, c[2] / d));
+  return ang <= Math.asin(Math.min(1, t.r / d));
+}
+
+function shoot() {
+  if (GBCountdown.active()) return;      // durante la cuenta atrás los clics no cuentan
+  if (game.mode === "tracking") return;
+  const idx = game.targets.findIndex(aimingAt);
+  if (idx >= 0) {
+    const t = game.targets[idx];
+    const ttk = game.t - Math.max(game.lastKill, t.born);
+    game.ttks.push(ttk); game.hits++; game.lastKill = game.t;
+    // 100 pts base + bonus por velocidad (máx 100 si TTK <= 0.25 s)
+    const bonus = Math.max(0, Math.min(1, 1 - (ttk - 0.25) / 0.75));
+    game.score += 100 + Math.round(100 * bonus);
+    burst(t); beep(900, 0.07, 1, 1400, 520);
+    game.lastCell = t.cell;
+    game.targets.splice(idx, 1);
+    spawn();
+  } else {
+    game.misses++; game.score -= 50; beep(220, 0.09, 0.6, 500, 120);
+  }
+}
+cv.addEventListener("mousedown", e => {
+  if (e.button !== 0) return;
+  if (!game.running) return;
+  if (game.paused) { resumeGame(); return; }
+  if (document.pointerLockElement !== cv) { lockPointer(); return; }
+  shoot();
+});
+function burst(t) {
+  for (let i = 0; i < 10; i++) {
+    const a = Math.random() * Math.PI * 2, s = 0.5 + Math.random() * 1.5;
+    game.particles.push({ x: t.x, y: t.y, z: t.z - 0.2, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.35 });
+  }
+}
+
+/* ================== Bucle ================== */
+let last = performance.now(), fpsAcc = 0, fpsN = 0, fpsT = 0;
+function update(dt) {
+  if (!game.running || game.paused) return;
+  if (GBCountdown.active()) { GBCountdown.update(dt); return; }   // puedes mover la mira, pero nada se mueve ni cuenta
+  game.t += dt;
+  if (game.mode === "tracking") {
+    const t = game.targets[0];
+    // strafe tipo ADAD: cambios de dirección aleatorios, aceleración rápida
+    if (game.t >= t.nextTurn) { t.dir = Math.random() < 0.5 ? -1 : 1; t.nextTurn = game.t + 0.25 + Math.random() * 0.9; t.spd = 10 + Math.random() * 16; }
+    const target = t.dir * t.spd;
+    t.vx += (target - t.vx) * Math.min(1, dt * 12);
+    t.yawA += t.vx * dt;
+    if (t.yawA > 18) { t.yawA = 18; t.dir = -1; } if (t.yawA < -18) { t.yawA = -18; t.dir = 1; }
+    t.pitchA = Math.sin(game.t * 0.7) * 3;
+    Object.assign(t, wallPos(t.yawA, t.pitchA));
+    game.totalTime += dt;
+    if (aimingAt(t)) { game.onTime += dt; game.score += dt * 100; t.hot = true; } else t.hot = false;
+    humSet(t.hot);   // suena solo con la mira encima
+  }
+  for (const p of game.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+  game.particles = game.particles.filter(p => p.life > 0);
+  if (game.dur > 0 && game.t >= game.dur) { game.t = game.dur; endGame(); }
+}
+
+function line3(a, b) {
+  let ca = toCam(...a), cb = toCam(...b);
+  if (ca[2] < NEAR && cb[2] < NEAR) return;
+  if (ca[2] < NEAR || cb[2] < NEAR) {
+    const k = (NEAR - ca[2]) / (cb[2] - ca[2]);
+    const p = [ca[0] + (cb[0] - ca[0]) * k, ca[1] + (cb[1] - ca[1]) * k, NEAR];
+    if (ca[2] < NEAR) ca = p; else cb = p;
+  }
+  const pa = project(ca), pb = project(cb);
+  ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]);
+}
+
+/* ===== Habitación blanca (caja cerrada alrededor de la cámara) =====
+   Cada cara tiene un tono distinto para que se lean las esquinas. */
+const ROOM = { x0: -16, x1: 16, y0: -6, y1: 8, z0: -10, z1: WALL_D + 3 };
+const BACK_Z = ROOM.z1;
+// Cada cara usa el "Color del fondo" elegido, más claro u oscuro (k) para que se lean las esquinas
+const FACES = (() => {
+  const { x0, x1, y0, y1, z0, z1 } = ROOM;
+  return [
+    { k: 0, p: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]] },     // fondo
+    { k: -0.06, p: [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]] }, // izquierda
+    { k: -0.06, p: [[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]] }, // derecha
+    { k: -0.12, p: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]] }, // suelo
+    { k: 0.04, p: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]] },  // techo
+    { k: -0.03, p: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]] }, // detrás
+  ];
+})();
+
+// Recorta un polígono (en espacio cámara) contra el plano z = NEAR y lo proyecta
+function polyPath(pts) {
+  const cam3 = pts.map(p => toCam(...p)), out = [];
+  for (let i = 0; i < cam3.length; i++) {
+    const a = cam3[i], b = cam3[(i + 1) % cam3.length];
+    const ain = a[2] >= NEAR, bin = b[2] >= NEAR;
+    if (ain) out.push(a);
+    if (ain !== bin) {
+      const k = (NEAR - a[2]) / (b[2] - a[2]);
+      out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, NEAR]);
+    }
+  }
+  if (out.length < 3) return false;
+  ctx.beginPath();
+  out.forEach((c, i) => { const s = project(c); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); });
+  ctx.closePath();
+  return true;
+}
+
+function drawWorld() {
+  const bg = S.bgColor || DEFAULTS.bgColor;
+  ctx.fillStyle = shade(bg, -0.06); ctx.fillRect(0, 0, W, H);
+  // la cámara está dentro de una caja convexa: las caras no se tapan entre sí
+  for (const f of FACES) if (polyPath(f.p)) { ctx.fillStyle = shade(bg, f.k); ctx.fill(); }
+  // aristas (esquinas) marcadas suavemente
+  const { x0, x1, y0, y1, z0, z1 } = ROOM;
+  ctx.strokeStyle = shade(bg, -0.22); ctx.lineWidth = 1.5 * DPR; ctx.beginPath();
+  for (const x of [x0, x1]) for (const y of [y0, y1]) line3([x, y, z0], [x, y, z1]);
+  for (const z of [z0, z1]) {
+    line3([x0, y0, z], [x1, y0, z]); line3([x0, y1, z], [x1, y1, z]);
+    line3([x0, y0, z], [x0, y1, z]); line3([x1, y0, z], [x1, y1, z]);
+  }
+  ctx.stroke();
+}
+
+function drawTargets() {
+  const list = game.targets.map(t => ({ t, c: toCam(t.x, t.y, t.z) })).filter(o => o.c[2] > NEAR).sort((a, b) => b.c[2] - a.c[2]);
+  // sombras suaves proyectadas en la pared del fondo (dan profundidad)
+  for (const { t } of list) {
+    const c = toCam(t.x + 0.25, t.y - 0.35, BACK_Z - 0.01);
+    if (c[2] <= NEAR) continue;
+    const [sx, sy] = project(c), r = F * t.r * 1.15 / c[2];
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r);
+    g.addColorStop(0, "rgba(0,0,0,0.16)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+  }
+  // esferas mate: sombreado difuso, sin brillo especular
+  for (const { t, c } of list) {
+    const [sx, sy] = project(c);
+    const r = F * t.r / c[2];
+    const col = (game.mode === "tracking" && t.hot) ? shade(S.tColor, 0.35) : S.tColor;
+    const g = ctx.createRadialGradient(sx - r * 0.3, sy - r * 0.35, r * 0.05, sx, sy, r);
+    g.addColorStop(0, shade(col, 0.12)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -0.35));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+    // contorno oscuro del mismo tono: los colores claros (como el verde) se leen bien sobre fondo claro
+    ctx.lineWidth = Math.max(1.5, r * 0.07); ctx.strokeStyle = shade(col, -0.6); ctx.stroke();
+    // Tracking: con la mira encima, un anillo que "late" alrededor de la bola
+    if (game.mode === "tracking" && t.hot) {
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * Math.PI * 2 * 3);   // 3 latidos por segundo
+      ctx.beginPath(); ctx.arc(sx, sy, r * (1.28 + 0.1 * pulse), 0, Math.PI * 2);
+      ctx.lineWidth = Math.max(2, r * 0.12); ctx.strokeStyle = shade(S.tColor, -0.35);
+      ctx.globalAlpha = 0.45 + 0.4 * pulse; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  }
+  ctx.fillStyle = S.tColor;
+  for (const p of game.particles) {
+    const c = toCam(p.x, p.y, p.z); if (c[2] <= NEAR) continue;
+    const [sx, sy] = project(c); ctx.globalAlpha = p.life / 0.35;
+    ctx.fillRect(sx - 2 * DPR, sy - 2 * DPR, 4 * DPR, 4 * DPR);
+  }
+  ctx.globalAlpha = 1;
+}
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k);
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+
+function drawCrosshair() {
+  // mira de crosshair.js (compatible con los códigos de Valorant); tamaños de Valorant = píxeles a 1080p
+  // Tracking: la mira se vuelve verde mientras estás sobre la bola
+  const onTarget = game.mode === "tracking" && game.targets[0] && game.targets[0].hot;
+  GBCrosshair.draw(ctx, Math.round(W / 2), Math.round(H / 2), H / 1080, null, onTarget ? "#acff3c" : null);
+}
+
+function drawHUD() {
+  const r = summary();
+  $("hTime").textContent = game.dur > 0 ? Math.max(0, game.dur - game.t).toFixed(1) : game.t.toFixed(0);
+  $("hScore").textContent = r.score;
+  $("hAcc").textContent = r.acc + "%";
+  $("hKps").textContent = game.mode === "tracking" ? "—" : r.kps;
+}
+
+let lastRender = 0;
+function frame(now) {
+  // MODO REPOSO: sin partida y sin foco (estás en Valorant) no dibuja nada; en el menú, ~15 fps.
+  const idle = !game.running || game.paused;
+  if (idle && (document.hidden || !document.hasFocus())) { last = now; setTimeout(() => requestAnimationFrame(frame), 250); return; }
+  if (idle && now - lastRender < 66) { requestAnimationFrame(frame); return; }
+  lastRender = now;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt);
+  drawWorld();
+  if (game.running) { drawTargets(); drawCrosshair(); drawHUD(); }
+  fpsAcc += dt; fpsN++;
+  if (now - fpsT > 500) { $("fps").textContent = `${Math.round(fpsN / fpsAcc)} FPS${rawSupported ? " · raw input" : ""}`; fpsAcc = 0; fpsN = 0; fpsT = now; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ================== UI ================== */
+function show(id) {
+  for (const o of ["menu", "results", "pause", "settings"]) $(o).classList.toggle("hidden", o !== id);
+  if (id === "menu") loadUI();
+}
+// Ajustes: desde el menú o la pausa; "Listo" vuelve a donde estabas
+let settingsFrom = "menu";
+$("setBtn").onclick = () => { settingsFrom = "menu"; show("settings"); };
+$("pSetBtn").onclick = e => { e.stopPropagation(); settingsFrom = "pause"; show("settings"); };
+$("setDone").onclick = () => { readUI(); show(settingsFrom); };
+$("startBtn").onclick = startGame;
+$("againBtn").onclick = startGame;
+$("menuBtn").onclick = () => show("menu");
+$("pause").onclick = e => { if (e.target.id !== "quitBtn" && e.target.id !== "pSetBtn") resumeGame(); };
+$("quitBtn").onclick = endGame;
+$("fsBtn").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.code !== "Escape") return;
+  if (!$("settings").classList.contains("hidden")) return;   // en Ajustes, Espacio no empieza partida
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (!game.running || !$("results").classList.contains("hidden")) startGame();
+  } else if (e.code === "KeyR" && game.running) { cam.yaw = 0; cam.pitch = 0; }
+  else if (e.code === "Escape" && !game.running && !$("results").classList.contains("hidden")) show("menu");
+});
+addEventListener("blur", () => { if (game.running && !game.paused) pauseGame(); });
+loadUI();
+</script>
+<script src="spotify.js"></script>
+</body>
+</html>

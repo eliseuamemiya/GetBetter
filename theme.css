@@ -1,0 +1,235 @@
+/* =====================================================================
+   GetBetter — tema "metal claro"
+   Paneles de aluminio satinado claro (sin vetas ni rayas), texto gris oscuro y acentos en verde
+   lima #ACFF3C. Fuente Space Mono (OFL, incluida en fonts/, funciona sin internet).
+   Se carga después del estilo de cada página y lo sobrescribe.
+   ===================================================================== */
+@font-face { font-family: "GB Mono"; src: url("fonts/space-mono-400.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "GB Mono"; src: url("fonts/space-mono-700.woff2") format("woff2"); font-weight: 700; font-display: block; }
+/* fuente del título (Super Kidboys, aportada por el usuario) */
+@font-face { font-family: "GB Title"; src: url("fonts/super-kidboys.ttf") format("truetype"); font-display: block; }
+
+:root {
+  /* curvas de animación (las mismas en los dos estilos) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);        /* entradas, salidas y pulsaciones */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);    /* movimiento dentro de la pantalla */
+  --gb-font: "GB Mono", "Consolas", monospace;
+  --gb-green: #ACFF3C;          /* verde de marca */
+  --gb-green-dark: #5f9a14;     /* mismo verde, oscurecido para texto/bordes sobre fondo claro */
+  --gb-ink: #24272c;            /* texto principal */
+  --gb-ink-soft: #5c626b;       /* texto secundario */
+  --gb-edge: #c6cad0;
+  --gb-metal: linear-gradient(180deg, #fbfbfc 0%, #eceef1 55%, #e1e4e8 100%);   /* aluminio liso */
+  --gb-metal-deep: linear-gradient(180deg, #f3f4f6 0%, #e4e7eb 100%);
+  --gb-bevel: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0,0,0,.06);
+  --gb-drop: 0 10px 30px rgba(0,0,0,.28);
+
+  /* variables de las páginas -> versión clara */
+  --panel: #eef0f3; --line: #cfd3d8; --text: #24272c; --muted: #5c626b;
+  --ok: #4f8f0c;                /* "PRECISO" legible sobre fondo claro */
+  --accent: #e0313f;            /* el rojo solo queda para "MOVIÉNDOTE" y avisos */
+}
+
+/* ---------- logo: "Get" gris oscuro + "Better" verde ---------- */
+/* Space Mono ya es su peso más grueso (700): el extra de "negrita" sale de un trazo del mismo color
+   alrededor de cada letra, más tamaño y una sombra que lo despega del panel. */
+h1.logo { font-family: "GB Title", var(--gb-font); font-weight: 400; font-size: 54px; line-height: 1.05; letter-spacing: .01em;
+  margin: 0 0 8px; color: #2b2f35; -webkit-text-stroke: 1px #2b2f35; paint-order: stroke fill;
+  text-shadow: 0 2px 0 rgba(255,255,255,.9), 0 6px 14px rgba(0,0,0,.18); }
+h1.logo em { font-style: normal; color: var(--gb-green);
+  /* contorno verde oscuro para que el verde lima se lea sobre el fondo claro */
+  -webkit-text-stroke: 2.5px #3f6b08; paint-order: stroke fill; text-shadow: 0 6px 14px rgba(63,107,8,.25); }
+.kicker { font-family: var(--gb-font); font-size: 11px; letter-spacing: .25em; text-transform: uppercase; color: var(--gb-ink-soft); }
+
+/* ---------- tarjetas de menú, resultados y pausa ---------- */
+.overlay { background: rgba(20, 22, 26, .45) !important; }
+.card { background: var(--gb-metal); border: 1px solid var(--gb-edge); box-shadow: var(--gb-bevel), var(--gb-drop); color: var(--gb-ink); }
+.card h1:not(.logo) { font-family: var(--gb-font); color: var(--gb-ink); }
+.card h2 { font-family: var(--gb-font); color: var(--gb-ink-soft); letter-spacing: .18em; }
+.sub, .info, label { color: var(--gb-ink-soft) !important; }
+.card b, .card li b { color: var(--gb-ink); }
+ul { color: var(--gb-ink-soft) !important; }
+.mode { background: #ffffff; border: 1px solid #d3d7dc; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.mode b { font-family: var(--gb-font); color: var(--gb-ink); }
+.mode small { color: var(--gb-ink-soft) !important; }
+.mode:hover { border-color: #b9bec5; }
+/* opción seleccionada / destacada: verde de marca */
+.mode.sel { border: 1px solid var(--gb-green-dark); background: #f4ffe3; box-shadow: 0 0 0 3px rgba(172,255,60,.55); }
+#rangeLink { border-color: var(--gb-green-dark) !important; }
+.stat { background: #ffffff; border: 1px solid #d3d7dc; }
+.stat b { font-family: var(--gb-font); color: var(--gb-ink); }
+.stat span { color: var(--gb-ink-soft) !important; }
+.best { color: var(--gb-green-dark) !important; }
+.warn { color: #a45a00 !important; }
+input, select { background: #ffffff !important; color: var(--gb-ink) !important; border: 1px solid #c9cdd3 !important; }
+input:focus, select:focus { outline: none; border-color: var(--gb-green-dark) !important; box-shadow: 0 0 0 3px rgba(172,255,60,.5); }
+input[type=range] { accent-color: #8fe01f; border: 0 !important; background: transparent !important; }
+kbd { font-family: var(--gb-font); background: #ffffff; border: 1px solid #c9cdd3; color: var(--gb-ink); }
+table { color: var(--gb-ink); }
+td, th { border-bottom-color: #d8dbe0 !important; }
+th { color: var(--gb-ink-soft) !important; }
+
+/* ---------- botones ---------- */
+button { font-family: var(--gb-font) !important; letter-spacing: .04em; color: #1b2210 !important;
+  background: linear-gradient(180deg, #c3ff73 0%, #ACFF3C 55%, #9be82f 100%) !important;
+  border: 1px solid #7fbf22 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 3px 10px rgba(95,154,20,.25) !important; }
+button.ghost { background: var(--gb-metal) !important; color: var(--gb-ink) !important; border: 1px solid var(--gb-edge) !important;
+  box-shadow: var(--gb-bevel) !important; }
+button:hover { filter: brightness(1.04); }
+
+/* ---------- HUD de partida: placas limpias, sin rayas ---------- */
+#hud, #top { font-family: var(--gb-font); padding: 8px 22px; border-radius: 12px; gap: 0;
+  background: var(--gb-metal); border: 1px solid var(--gb-edge); box-shadow: var(--gb-bevel), 0 6px 18px rgba(0,0,0,.25);
+  color: var(--gb-ink); text-shadow: none; }
+#hud div, #top div { padding: 0 18px; }
+#hud div + div, #top div + div { border-left: 1px solid #d6d9de; }
+#hud b, #top b { font-weight: 700; color: var(--gb-ink); }
+#hud span, #top span { color: var(--gb-ink-soft); opacity: 1; letter-spacing: .14em; }
+#fps { font-family: var(--gb-font); color: #6b717a; }
+
+#ammo { font-family: var(--gb-font); padding: 8px 16px; border-radius: 12px; background: var(--gb-metal); color: var(--gb-ink);
+  border: 1px solid var(--gb-edge); box-shadow: var(--gb-bevel), 0 6px 18px rgba(0,0,0,.25); text-shadow: none; }
+#ammo div { color: var(--gb-ink-soft); letter-spacing: .2em; opacity: 1; }
+
+#speed { font-family: var(--gb-font); padding: 7px 14px 9px; border-radius: 12px; background: var(--gb-metal);
+  border: 1px solid var(--gb-edge); box-shadow: var(--gb-bevel), 0 6px 18px rgba(0,0,0,.25); text-shadow: none; }
+#speed .bar { background: #d5d8dd; }
+#speed .dz { background: var(--gb-ink); }
+
+#feed div { font-family: var(--gb-font); background: var(--gb-metal); color: var(--gb-ink); border: 1px solid var(--gb-edge); box-shadow: 0 3px 10px rgba(0,0,0,.2); text-shadow: none; }
+.dmg { font-family: var(--gb-font); }
+
+/* ---------- botón de icono (silenciar música de inicio) ---------- */
+.card { position: relative; }
+button.iconBtn { position: absolute; top: 16px; right: 16px; width: 38px; height: 38px; padding: 0 !important;
+  border-radius: 50% !important; display: grid; place-items: center; z-index: 2;
+  background: var(--gb-metal) !important; color: var(--gb-ink) !important; border: 1px solid var(--gb-edge) !important;
+  box-shadow: var(--gb-bevel), 0 2px 6px rgba(0,0,0,.12) !important; }
+button.iconBtn.muted { color: #9aa0a8 !important; }
+button.iconBtn:not(.muted) { color: #3f6b08 !important; border-color: #8fd02a !important; }
+
+/* ---------- desplegable "Cómo funciona" ---------- */
+details.how { margin-top: 14px; color: var(--gb-ink-soft); }
+details.how summary { cursor: pointer; font-family: var(--gb-font); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+details.how summary:hover { color: var(--gb-ink); }
+
+/* ---------- muestras de color del fondo ---------- */
+.swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+.swatches button.sw { flex: none; width: 24px !important; height: 24px !important; padding: 0 !important; border-radius: 50% !important;
+  border: 1px solid #b9bec5 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.5) !important; cursor: pointer; filter: none !important; }
+@media (hover: hover) and (pointer: fine) { .swatches button.sw:hover { transform: scale(1.12); } }
+.swatches button.sw.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--gb-green-dark) !important; }
+
+/* ---------- cuenta atrás 3 · 2 · 1 ---------- */
+#gbCount { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 900; pointer-events: none;
+  font-family: var(--gb-font); font-weight: 700; font-size: 150px; line-height: 1; color: var(--gb-green);
+  -webkit-text-stroke: 3px #3f6b08; paint-order: stroke fill; text-shadow: 0 6px 24px rgba(0,0,0,.25); }
+#gbCount.hidden { display: none; }
+#gbCount.pop { animation: gbPop .7s var(--ease-out) both; }
+#gbCount.go { font-size: 110px; animation: gbGo .45s var(--ease-out) both; }
+@keyframes gbPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
+@keyframes gbGo { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.7); } 30% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); } }
+/* si se abre la pausa durante la cuenta atrás, el número no tapa el menú */
+body:has(.overlay:not(.hidden)) #gbCount { display: none; }
+
+/* ---------- mini-reproductor de Spotify ---------- */
+#spMini { background: var(--gb-metal) !important; border: 1px solid var(--gb-edge) !important; color: var(--gb-ink) !important;
+  box-shadow: var(--gb-bevel), 0 8px 24px rgba(0,0,0,.3) !important; }
+#spMini .title { font-family: var(--gb-font); color: var(--gb-ink) !important; }
+#spMini .artist { color: var(--gb-ink-soft) !important; }
+#spMini .src { font-family: var(--gb-font); color: var(--gb-green-dark) !important; }
+#spMini .cover { background-color: #dfe2e6 !important; }
+#spMini .volIn { background: var(--gb-metal) !important; border: 1px solid var(--gb-edge) !important; box-shadow: 0 6px 18px rgba(0,0,0,.25) !important; }
+#spMini .volIn span { color: var(--gb-ink-soft) !important; }
+#spMini button { background: #ffffff !important; border: 1px solid #cfd3d8 !important; color: var(--gb-ink) !important; box-shadow: none !important; }
+#spMini button:hover { background: #f1f3f5 !important; }
+#spMini button.main { background: var(--gb-green) !important; border-color: #7fbf22 !important; color: #1b2210 !important; }
+#spMini .volIn button { background: transparent !important; border: 0 !important; }
+#spMini button.open { background: var(--gb-green) !important; border-color: #7fbf22 !important; }
+
+/* ---------- disposición nueva del menú (común a los dos estilos) ---------- */
+.mode { position: relative; transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
+.mode i { position: absolute; top: 9px; right: 12px; font: 400 11px var(--gb-font, monospace); font-style: normal; opacity: .45; letter-spacing: .08em; }
+.mode.wide { grid-column: 1 / -1; }
+.mode .go { display: inline-block; transition: transform 150ms ease; }
+/* hover con movimiento solo con ratón (en pantallas táctiles el toque dispara hovers falsos) */
+@media (hover: hover) and (pointer: fine) {
+  .mode:hover { transform: translateY(-2px); }
+  .mode:hover .go { transform: translateX(4px); }
+}
+/* pulsación: respuesta inmediata de que el botón se ha pulsado */
+button { transition: transform 160ms var(--ease-out); }
+button:active { transform: scale(.97); }
+.row.actions { align-items: stretch; }
+.row.actions button.icon { flex: 0 0 46px; padding: 0 !important; font-size: 18px !important; line-height: 1; }
+.row.actions button.start { flex: 1; }
+button.start kbd { margin-left: 8px; font-size: 10px; opacity: .7; vertical-align: 2px; background: rgba(0,0,0,.12); border-color: transparent; color: inherit; }
+.segs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-top: 14px; }
+.seg { display: flex; gap: 4px; align-items: stretch; flex-wrap: wrap; }
+.seg span { flex: 1 0 100%; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gb-ink-soft); margin-bottom: 2px; }
+.seg button { flex: 1; padding: 7px 4px !important; font-size: 12px !important; }
+.seg button.on { background: var(--gb-green) !important; color: #1b2210 !important; border-color: var(--gb-green-dark) !important; }
+.sub.hint { font-size: 12px; margin: 12px 0 0; }
+.info.keys { margin-top: 12px; }
+tr.new td { background: rgba(172,255,60,.22); font-weight: 700; }
+.hist { margin-top: 4px; }
+
+/* animaciones mínimas (Ajustes → Animaciones, o "Según Windows" con los Efectos de animación desactivados): sin desplazamientos ni escalas,
+   la cuenta atrás solo aparece y desaparece */
+html.gb-reduced .mode:hover, html.gb-reduced .mode:hover .go, html.gb-reduced button:active, html.gb-reduced .swatches button.sw:hover { transform: none !important; }
+html.gb-reduced #gbCount.pop, html.gb-reduced #gbCount.go { animation-name: gbFade; }
+@keyframes gbFade { 0% { opacity: 0; } 20%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* =====================================================================
+   AJUSTES por pestañas (settings-ui.js): filas con etiqueta a la izquierda y control a la derecha,
+   bandas alternas y opción elegida resaltada, como el menú de opciones de un juego.
+   ===================================================================== */
+#settings .card.settingsCard { width: min(900px, calc(100vw - 32px)); padding-top: 18px; }
+.sHead { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.sHead h1 { margin: 0; }
+.sHead #setDone { flex: 0 0 auto; padding: 9px 22px; }
+.stabs { display: flex; justify-content: center; gap: 6px; margin: 14px 0 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.stabs button { flex: 0 0 auto; padding: 10px 16px !important; border-radius: 0 !important; background: transparent !important; border: 0 !important;
+  border-bottom: 2px solid transparent !important; box-shadow: none !important; color: var(--gb-ink-soft) !important;
+  font-size: 12px !important; letter-spacing: .16em !important; text-transform: uppercase; margin-bottom: -1px; }
+.stabs button:hover { color: var(--gb-ink) !important; }
+.stabs button.on { color: var(--gb-ink) !important; border-bottom-color: var(--gb-green-dark) !important; }
+.spane { display: none; } .spane.on { display: block; }
+.sgroup { margin: 0 0 16px; }
+.sgroup h2 { margin: 0 0 6px; }
+.srow { display: grid; grid-template-columns: minmax(150px, 36%) 1fr; align-items: center; gap: 12px; min-height: 44px; padding: 5px 12px;
+  background: rgba(0,0,0,.035); }
+.srow:nth-of-type(even) { background: rgba(0,0,0,.07); }
+.srow .sl { font-size: 13px; color: var(--gb-ink); }
+.srow .sc { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.srow .sc.info { margin: 0; font-size: 12px; }
+.srow input[type=number], .srow input[type=text] { width: 140px; }
+.srow input[type=color] { width: 46px; height: 30px; padding: 2px; flex: none; }
+select.segHidden { display: none !important; }
+.segset { display: flex; flex: 1; min-width: 0; gap: 0; }
+.segset button { flex: 1; min-width: 0; padding: 8px 6px !important; border-radius: 0 !important; font-size: 12px !important; letter-spacing: .03em !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(0,0,0,.04) !important; color: var(--gb-ink-soft) !important; border: 1px solid var(--line) !important; box-shadow: none !important; }
+.segset button + button { border-left: 0 !important; }
+.segset button.on { background: var(--gb-green) !important; color: #1b2210 !important; border-color: var(--gb-green-dark) !important; }
+.sval { flex-wrap: nowrap !important; }
+.sc > .sval { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sval input[type=range] { flex: 1; min-width: 80px; }
+.sval input[type=number] { width: 72px !important; flex: none; }
+.sval .rv { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; color: var(--gb-ink); }
+details.how { margin: 4px 12px 0; }
+/* mira: vista previa + código de Valorant */
+.xhTop { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; margin-bottom: 16px; }
+.xhPrev { position: static !important; inset: auto !important; display: block; width: 220px !important; height: 140px !important; border: 1px solid var(--line); border-radius: 8px; image-rendering: pixelated; }
+.xhCode { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.xhLbl { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gb-ink-soft); }
+.xhCode input { width: 100%; font-family: var(--gb-font); font-size: 12px; }
+.xhBtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.xhBtns button { flex: 0 0 auto; padding: 8px 14px !important; font-size: 12px !important; }
+.xhMsg { font-size: 12px; min-height: 16px; }
+.xhMsg.ok { color: var(--gb-green-dark); } .xhMsg.bad { color: #d23a3a; }
+.xhColors { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.xhColors button.sw { flex: none; width: 24px !important; height: 24px !important; padding: 0 !important; border-radius: 50% !important;
+  border: 1px solid #b9bec5 !important; box-shadow: none !important; filter: none !important; }
+.xhColors button.sw.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--gb-green-dark) !important; }
+@media (max-width: 720px) { .xhTop { grid-template-columns: 1fr; } .srow { grid-template-columns: 1fr; gap: 4px; } }
