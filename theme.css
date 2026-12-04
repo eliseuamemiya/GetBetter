@@ -239,15 +239,29 @@ details.how { margin: 4px 12px 0; }
 .xhColors button.sw.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--gb-green-dark) !important; }
 @media (max-width: 720px) { .xhTop { grid-template-columns: 1fr; } .srow { grid-template-columns: 1fr; gap: 4px; } }
 
-/* ---------- Rachas (streak.js): borde izquierdo, a media altura, lejos de donde salen los blancos ---------- */
-#gbStreak { position: fixed; left: clamp(18px, 3.2vw, 64px); top: 40%; transform: translateY(-50%); z-index: 5; pointer-events: none;
-  opacity: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 22vw; }
-#gbStreak .w { display: block; opacity: 0; transform-origin: left center; white-space: nowrap;
-  font-family: "GB Title", var(--gb-font); font-weight: 400; font-size: clamp(20px, 1.8vw, 34px); line-height: 1.1; text-transform: uppercase;
-  color: #2b2f35; -webkit-text-stroke: 1px #2b2f35; paint-order: stroke fill; text-shadow: 0 2px 0 rgba(255,255,255,.9); }
-#gbStreak .w[data-tier="2"], #gbStreak .w[data-tier="3"] { color: var(--gb-green); -webkit-text-stroke: 2px #3f6b08; }
-#gbStreak .w[data-tier="4"], #gbStreak .w[data-tier="5"], #gbStreak .w[data-tier="6"], #gbStreak .w[data-tier="7"] {
-  color: var(--gb-green); -webkit-text-stroke: 2.5px #3f6b08; font-size: clamp(22px, 2.1vw, 40px); text-shadow: 0 4px 14px rgba(63,107,8,.35); }
-#gbStreak .n { display: inline-block; transform-origin: left center; font-family: var(--gb-font); font-size: 12px; letter-spacing: .14em;
-  text-transform: uppercase; color: #3c4148; background: rgba(255,255,255,.75); border: 1px solid var(--gb-edge); border-radius: 6px; padding: 3px 8px;
-  font-variant-numeric: tabular-nums; }
+/* ---------- Rachas (streak.js): debajo del marcador superior, centrado, por encima de donde salen los blancos.
+   Cada nivel tiene su color (--tc): el combo y la palabra lo comparten. ---------- */
+#gbStreak { --tc: #9aa0a8; position: fixed; top: 100px; left: 50%; transform: translateX(-50%); z-index: 5; pointer-events: none; opacity: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#gbStreak[data-tier="0"] { --tc: #ffffff; }
+#gbStreak[data-tier="1"] { --tc: #6fe3ff; }
+#gbStreak[data-tier="2"] { --tc: #acff3c; }
+#gbStreak[data-tier="3"] { --tc: #ffe14d; }
+#gbStreak[data-tier="4"] { --tc: #ffa53d; }
+#gbStreak[data-tier="5"] { --tc: #ff5d5d; }
+#gbStreak[data-tier="6"] { --tc: #c77dff; }
+#gbStreak[data-tier="7"] { --tc: #ff7ad9; }
+#gbStreak .combo { display: flex; align-items: baseline; gap: 8px; background: rgba(14,15,18,.84); border-radius: 8px; padding: 4px 12px 5px;
+  box-shadow: inset 0 -2px 0 var(--tc), 0 6px 18px rgba(0,0,0,.22); transition: box-shadow 200ms var(--ease-out); }
+#gbStreak .lbl { font-family: var(--gb-font); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #9aa0a8; }
+#gbStreak .num { display: inline-block; min-width: 2.2ch; text-align: left; font-family: var(--gb-font); font-weight: 700; font-size: 20px; line-height: 1.1;
+  font-variant-numeric: tabular-nums; color: var(--tc); transition: color 200ms var(--ease-out); }
+#gbStreak .w { display: inline-block; opacity: 0; white-space: nowrap; text-transform: uppercase;
+  font-family: "GB Title", var(--gb-font); font-weight: 400; font-size: clamp(22px, 2vw, 38px); line-height: 1.1; color: var(--tc);
+  background: rgba(14,15,18,.86); border-radius: 10px; padding: 6px 16px 7px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 55%, transparent), 0 0 26px color-mix(in srgb, var(--tc) 28%, transparent), 0 6px 18px rgba(0,0,0,.25); }
+/* último nivel: letras con degradado arcoíris (capa de texto + capa de fondo oscuro) */
+#gbStreak[data-tier="7"] .w, #gbStreak[data-tier="7"] .num {
+  background-image: linear-gradient(90deg, #ffe14d, #ff7ad9 50%, #6fe3ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+#gbStreak[data-tier="7"] .w { background-image: linear-gradient(90deg, #ffe14d, #ff7ad9 50%, #6fe3ff), linear-gradient(rgba(14,15,18,.86), rgba(14,15,18,.86));
+  -webkit-background-clip: text, padding-box; background-clip: text, padding-box; }
