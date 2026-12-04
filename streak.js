@@ -7,6 +7,8 @@
      GBStreak.hit()   acierto (o 1 s seguido sobre el blanco en Tracking)
      GBStreak.miss()  fallo: reinicia la racha
      GBStreak.stop()  al terminar
+   Se puede quitar en ⚙ Ajustes → Gráficos → Rachas (aim.settings.streakOn = 0) y no se muestra nunca con
+   Animaciones en "Mínimas" (aim.settings.motion = "reduced").
    Solo toca el DOM cuando cambia la racha: no añade trabajo por fotograma. */
 (function () {
   "use strict";
@@ -19,6 +21,10 @@
   const OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
   let el, comboEl, lblEl, numEl, wEl, n = 0, opt = { unit: "hits", tiers: "long" }, wordAnim = null, visible = false;
   const reduced = () => document.documentElement.classList.contains("gb-reduced");
+  const settings = () => { try { return JSON.parse(localStorage.getItem("aim.settings") || "{}"); } catch { return {}; } };
+  let enabled = true;
+  const readEnabled = () => { const s = settings(); enabled = s.streakOn !== 0 && s.streakOn !== "0" && s.motion !== "reduced"; };
+  readEnabled();
 
   function ensure() {
     if (el) return;
@@ -76,6 +82,7 @@
   }
 
   function hit() {
+    if (!enabled) return;
     ensure(); n++;
     const w = wordAt(n);
     if (n >= showFrom()) { paintCombo(); setVisible(true); bump(w >= 0); }
@@ -92,6 +99,23 @@
     wEl.textContent = ""; el.dataset.tier = "-1";
   }
   function stop() { if (el) clear(); }
-  document.addEventListener("gb-lang", () => { if (el && n) paintCombo(); });   // idioma cambiado a mitad de racha
+  document.addEventListener("gb-lang", () => { if (el && n) paintCombo(); updateNote(); });   // idioma cambiado a mitad de racha
+  // opción en Ajustes → Gráficos → Rachas
+  function updateNote() {
+    const note = document.getElementById("streakNote"); if (!note) return;
+    note.textContent = settings().motion === "reduced" ? T("Con Animaciones en Mínimas no se muestran.") : "";
+  }
+  function onChange() { readEnabled(); updateNote(); if (!enabled) stop(); }
+  document.addEventListener("gb-motion", onChange);
+  document.addEventListener("DOMContentLoaded", () => {
+    const sel = document.getElementById("streakOn"); if (!sel) return;
+    sel.value = settings().streakOn === 0 || settings().streakOn === "0" ? "0" : "1";
+    sel.addEventListener("input", () => {
+      const s = settings(); s.streakOn = sel.value === "0" ? 0 : 1;
+      try { localStorage.setItem("aim.settings", JSON.stringify(s)); } catch {}
+      document.dispatchEvent(new Event("gb-streak")); onChange();
+    });
+    updateNote();
+  });
   window.GBStreak = { start, hit, miss, stop, get count() { return n; } };
 })();

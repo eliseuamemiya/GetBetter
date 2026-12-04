@@ -108,7 +108,8 @@ guardan por tamaño, así que solo se comparan partidas con el mismo.
 - **Rachas** (`streak.js`, todos los modos): debajo del marcador superior, centrado (por encima de donde salen
   los blancos), aparece el combo (COMBO ×12) y, al llegar a cada nivel, una palabra; un fallo lo reinicia. Cada
   nivel tiene su color, que comparten combo y palabra: blanco, cian, verde, amarillo, naranja, rojo, violeta y
-  arcoíris (`#gbStreak[data-tier]` en theme.css). Niveles: 5 ¡Bien! · 10
+  arcoíris (`#gbStreak[data-tier]` en theme.css). Se quitan en Ajustes → Gráficos → Rachas
+  (`aim.settings.streakOn`) y nunca salen con Animaciones en "Mínimas". Niveles: 5 ¡Bien! · 10
   ¡Genial! · 15 ¡Brutal! · 20 ¡Increíble! · 30 ¡Espectacular! · 40 ¡Imparable! · 50 ¡Legendario! · 75 ¡Divino!
   (y se repite cada 25). En Tracking cuenta segundos seguidos sobre la bola (salirse >0.25 s la rompe). En el
   Peek Range cuenta kills, con niveles más cortos (3, 5, 7, 10…); un disparo que no da o un blanco que se escapa

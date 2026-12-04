@@ -168,6 +168,7 @@
       <div class="sgroup"><h2>Interfaz</h2>
         <div class="srow"><span class="sl">Estilo</span><div class="sc"><select id="uiTheme" class="seg"><option value="underground">Underground — oscuro</option><option value="classic">Clásico — claro</option></select></div></div>
         <div class="srow"><span class="sl">Animaciones</span><div class="sc"><select id="motion" class="seg"><option value="auto">Según Windows</option><option value="full">Completas</option><option value="reduced">Mínimas</option></select></div></div>
+        <div class="srow"><span class="sl">Rachas (combo)</span><div class="sc"><select id="streakOn" class="seg"><option value="1">Activadas</option><option value="0">Desactivadas</option></select><span class="info" id="streakNote"></span></div></div>
       </div>
       <div class="sgroup"><h2>Colores</h2>
         <div class="srow"><span class="sl">Color de los blancos</span><div class="sc"><input id="tColor" type="color"><span class="swatches" data-for="tColor" data-presets="target"></span></div></div>
@@ -253,6 +254,7 @@ document.addEventListener("gb-lang", () => { S.lang = GBI18n.lang; loadUI(); syn
 // la mira se guarda desde crosshair.js: mantener S al día para no pisarla al guardar otros ajustes
 document.addEventListener("gb-crosshair", e => { S.xh = e.detail; });
 document.addEventListener("gb-motion", () => { S.motion = store.get("aim.settings", {}).motion; });
+document.addEventListener("gb-streak", () => { S.streakOn = store.get("aim.settings", {}).streakOn; });
 document.addEventListener("gb-theme", () => {
   const st = store.get("aim.settings", {}); S.uiTheme = st.uiTheme; S.bgColor = st.bgColor || S.bgColor;
   $("bgColor").value = S.bgColor; $("bgColor").dispatchEvent(new Event("input"));

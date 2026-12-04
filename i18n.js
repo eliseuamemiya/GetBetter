@@ -79,7 +79,9 @@
     "¡Bien!": ["Nice!", "Boa!"], "¡Genial!": ["Great!", "Mandou bem!"], "¡Brutal!": ["Awesome!", "Insano!"],
     "¡Increíble!": ["Incredible!", "Incrível!"], "¡Espectacular!": ["Spectacular!", "Espetacular!"],
     "¡Imparable!": ["Unstoppable!", "Imparável!"], "¡Legendario!": ["Legendary!", "Lendário!"], "¡Divino!": ["Godlike!", "Divino!"],
-    "En el blanco": ["On target", "No alvo"],
+    "En el blanco": ["On target", "No alvo"], "Rachas (combo)": ["Streaks (combo)", "Sequências (combo)"],
+    "Activadas": ["On", "Ativadas"], "Desactivadas": ["Off", "Desativadas"],
+    "Con Animaciones en Mínimas no se muestran.": ["Hidden while Animations is set to Minimal.", "Não aparecem com Animações em Mínimas."],
     // mira (crosshair.js)
     "Código de mira de Valorant": ["Valorant crosshair code", "Código de mira do Valorant"],
     "Importar": ["Import", "Importar"], "Copiar código": ["Copy code", "Copiar código"], "Por defecto": ["Default", "Padrão"],
