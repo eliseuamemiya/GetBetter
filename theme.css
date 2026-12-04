@@ -184,7 +184,10 @@ html.gb-reduced #gbCount.pop, html.gb-reduced #gbCount.go { animation-name: gbFa
    AJUSTES por pestañas (settings-ui.js): filas con etiqueta a la izquierda y control a la derecha,
    bandas alternas y opción elegida resaltada, como el menú de opciones de un juego.
    ===================================================================== */
-#settings .card.settingsCard { width: min(900px, calc(100vw - 32px)); padding-top: 18px; }
+/* Ajustes: tamaño fijo y centrado; cabecera y pestañas siempre en el mismo sitio, solo se desplaza el contenido */
+#settings .card.settingsCard { width: min(900px, calc(100vw - 32px)); height: min(760px, calc(100vh - 48px)); max-height: none;
+  padding-top: 18px; padding-bottom: 0; display: flex; flex-direction: column; overflow: hidden; }
+#settings .settingsCard > .sHead, #settings .settingsCard > .stabs { flex: none; }
 .sHead { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .sHead h1 { margin: 0; }
 .sHead #setDone { flex: 0 0 auto; padding: 9px 22px; }
@@ -194,7 +197,9 @@ html.gb-reduced #gbCount.pop, html.gb-reduced #gbCount.go { animation-name: gbFa
   font-size: 12px !important; letter-spacing: .16em !important; text-transform: uppercase; margin-bottom: -1px; }
 .stabs button:hover { color: var(--gb-ink) !important; }
 .stabs button.on { color: var(--gb-ink) !important; border-bottom-color: var(--gb-green-dark) !important; }
-.spane { display: none; } .spane.on { display: block; }
+.spane { display: none; }
+.spane.on { display: block; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 20px;
+  scrollbar-width: thin; scrollbar-gutter: stable both-edges; margin: 0 -10px; }   /* el hueco de la barra a ambos lados: el contenido queda centrado y no se mueve */
 .sgroup { margin: 0 0 16px; }
 .sgroup h2 { margin: 0 0 6px; }
 .srow { display: grid; grid-template-columns: minmax(150px, 36%) 1fr; align-items: center; gap: 12px; min-height: 44px; padding: 5px 12px;

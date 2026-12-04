@@ -50,7 +50,7 @@
       tabs.forEach(t => t.classList.toggle("on", t.dataset.tab === id));
       panes.forEach(p => p.classList.toggle("on", p.dataset.pane === id));
       try { sessionStorage.setItem(key, id); } catch {}
-      const card = root.querySelector(".card"); if (card) card.scrollTop = 0;
+      panes.forEach(p => { p.scrollTop = 0; });
     };
     tabs.forEach(t => { t.type = "button"; t.onclick = () => open(t.dataset.tab); });
     let last = null; try { last = sessionStorage.getItem(key); } catch {}
