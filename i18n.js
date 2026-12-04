@@ -75,6 +75,11 @@
     "Tamaño del objetivo": ["Target size", "Tamanho do alvo"], "Equivalencias": ["Equivalents", "Equivalências"],
     "re-centrar": ["re-center", "recentralizar"], "empezar/reiniciar": ["start/restart", "começar/reiniciar"], "strafe ·": ["strafe ·", "strafe ·"],
     "Rendimiento": ["Performance", "Desempenho"],
+    // rachas (streak.js)
+    "¡Bien!": ["Nice!", "Boa!"], "¡Genial!": ["Great!", "Mandou bem!"], "¡Brutal!": ["Awesome!", "Insano!"],
+    "¡Increíble!": ["Incredible!", "Incrível!"], "¡Espectacular!": ["Spectacular!", "Espetacular!"],
+    "¡Imparable!": ["Unstoppable!", "Imparável!"], "¡Legendario!": ["Legendary!", "Lendário!"], "¡Divino!": ["Godlike!", "Divino!"],
+    "{0} seguidas": ["{0} in a row", "{0} seguidos"], "{0} s en el blanco": ["{0} s on target", "{0} s no alvo"],
     // mira (crosshair.js)
     "Código de mira de Valorant": ["Valorant crosshair code", "Código de mira do Valorant"],
     "Importar": ["Import", "Importar"], "Copiar código": ["Copy code", "Copiar código"], "Por defecto": ["Default", "Padrão"],

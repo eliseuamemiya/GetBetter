@@ -238,3 +238,16 @@ details.how { margin: 4px 12px 0; }
   border: 1px solid #b9bec5 !important; box-shadow: none !important; filter: none !important; }
 .xhColors button.sw.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--gb-green-dark) !important; }
 @media (max-width: 720px) { .xhTop { grid-template-columns: 1fr; } .srow { grid-template-columns: 1fr; gap: 4px; } }
+
+/* ---------- Rachas (streak.js): borde izquierdo, a media altura, lejos de donde salen los blancos ---------- */
+#gbStreak { position: fixed; left: clamp(18px, 3.2vw, 64px); top: 40%; transform: translateY(-50%); z-index: 5; pointer-events: none;
+  opacity: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 22vw; }
+#gbStreak .w { display: block; opacity: 0; transform-origin: left center; white-space: nowrap;
+  font-family: "GB Title", var(--gb-font); font-weight: 400; font-size: clamp(20px, 1.8vw, 34px); line-height: 1.1; text-transform: uppercase;
+  color: #2b2f35; -webkit-text-stroke: 1px #2b2f35; paint-order: stroke fill; text-shadow: 0 2px 0 rgba(255,255,255,.9); }
+#gbStreak .w[data-tier="2"], #gbStreak .w[data-tier="3"] { color: var(--gb-green); -webkit-text-stroke: 2px #3f6b08; }
+#gbStreak .w[data-tier="4"], #gbStreak .w[data-tier="5"], #gbStreak .w[data-tier="6"], #gbStreak .w[data-tier="7"] {
+  color: var(--gb-green); -webkit-text-stroke: 2.5px #3f6b08; font-size: clamp(22px, 2.1vw, 40px); text-shadow: 0 4px 14px rgba(63,107,8,.35); }
+#gbStreak .n { display: inline-block; transform-origin: left center; font-family: var(--gb-font); font-size: 12px; letter-spacing: .14em;
+  text-transform: uppercase; color: #3c4148; background: rgba(255,255,255,.75); border: 1px solid var(--gb-edge); border-radius: 6px; padding: 3px 8px;
+  font-variant-numeric: tabular-nums; }

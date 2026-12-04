@@ -105,6 +105,13 @@ También puedes abrir `index.html` directamente en Chrome o Edge.
 parecido a Aimlabs; la rejilla se abre sola si las agrandas para que no se solapen. Los récords se
 guardan por tamaño, así que solo se comparan partidas con el mismo.
 
+- **Rachas** (`streak.js`, todos los modos): al encadenar aciertos aparece una palabra en el borde izquierdo
+  (lejos de donde salen los blancos) con el contador debajo; un fallo la reinicia. Niveles: 5 ¡Bien! · 10
+  ¡Genial! · 15 ¡Brutal! · 20 ¡Increíble! · 30 ¡Espectacular! · 40 ¡Imparable! · 50 ¡Legendario! · 75 ¡Divino!
+  (y se repite cada 25). En Tracking cuenta segundos seguidos sobre la bola (salirse >0.25 s la rompe). En el
+  Peek Range cuenta kills, con niveles más cortos (3, 5, 7, 10…); un disparo que no da o un blanco que se escapa
+  la rompe. Palabras traducidas en `i18n.js`.
+
 ### Peek Range (3D, A/D) — `range.html`
 Campo de tiro con siluetas de cartón, todo en la zona central (como mucho 30° a cada lado):
 - **Desde abajo (40%)**: suben en ~0.5 s detrás de coberturas bajas (cajas y muros medio derruidos de 1.0–1.45 m).

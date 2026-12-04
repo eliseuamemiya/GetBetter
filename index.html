@@ -60,6 +60,7 @@
 <script src="persist.js"></script>
 <script src="i18n.js"></script>
 <script src="countdown.js"></script>
+<script src="streak.js"></script>
 <script src="swatches.js"></script>
 <script src="host.js"></script>
 <script src="clicks.js"></script>
@@ -416,7 +417,8 @@ function startGame() {
   readUI();
   game.mode = S.mode; game.dur = S.duration; game.t = 0; game.hits = 0; game.misses = 0; game.score = 0;
   game.lastKill = 0; game.ttks = []; game.onTime = 0; game.totalTime = 0; game.targets = []; game.particles = [];
-  game.lastCell = -1; game.spiderCenter = false;
+  game.lastCell = -1; game.spiderCenter = false; game.trackRun = 0; game.offT = 0;
+  GBStreak.start({ unit: game.mode === "tracking" ? "sec" : "hits" });   // racha: en Tracking cuenta segundos seguidos sobre la bola
   cam.yaw = 0; cam.pitch = 0;
   const n = game.mode === "gridshot" ? 3 : 1;
   for (let i = 0; i < n; i++) spawn();
@@ -431,7 +433,7 @@ function startGame() {
 function pauseGame() { game.paused = true; humSet(false); show("pause"); }
 function resumeGame() { game.paused = false; show(null); lockPointer(); last = performance.now(); }
 function endGame() {
-  GBCountdown.cancel(); humSet(false);
+  GBCountdown.cancel(); humSet(false); GBStreak.stop();
   game.running = false; $("hud").classList.add("hidden");
   if (document.pointerLockElement) document.exitPointerLock();
   const r = summary();
@@ -490,12 +492,12 @@ function shoot() {
     // 100 pts base + bonus por velocidad (máx 100 si TTK <= 0.25 s)
     const bonus = Math.max(0, Math.min(1, 1 - (ttk - 0.25) / 0.75));
     game.score += 100 + Math.round(100 * bonus);
-    burst(t); beep(900, 0.07, 1, 1400, 520);
+    burst(t); beep(900, 0.07, 1, 1400, 520); GBStreak.hit();
     game.lastCell = t.cell;
     game.targets.splice(idx, 1);
     spawn();
   } else {
-    game.misses++; game.score -= 50; beep(220, 0.09, 0.6, 500, 120);
+    game.misses++; game.score -= 50; beep(220, 0.09, 0.6, 500, 120); GBStreak.miss();
   }
 }
 cv.addEventListener("mousedown", e => {
@@ -530,6 +532,9 @@ function update(dt) {
     Object.assign(t, wallPos(t.yawA, t.pitchA));
     game.totalTime += dt;
     if (aimingAt(t)) { game.onTime += dt; game.score += dt * 100; t.hot = true; } else t.hot = false;
+    // racha de Tracking: +1 por cada segundo seguido encima; salirse más de 0.25 s la reinicia
+    if (t.hot) { game.offT = 0; game.trackRun += dt; while (game.trackRun >= 1) { game.trackRun -= 1; GBStreak.hit(); } }
+    else if ((game.offT += dt) > 0.25 && (game.trackRun > 0 || GBStreak.count)) { game.trackRun = 0; GBStreak.miss(); }
     humSet(t.hot);   // suena solo con la mira encima
   }
   for (const p of game.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }

@@ -65,6 +65,7 @@
 <script src="persist.js"></script>
 <script src="i18n.js"></script>
 <script src="countdown.js"></script>
+<script src="streak.js"></script>
 <script src="swatches.js"></script>
 <script src="host.js"></script>
 <script src="clicks.js"></script>
@@ -857,8 +858,9 @@ function shoot() {
       hitTarget(tgt, zone, h.point); return;
     }
     impact(h.point, h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null);
-    return;
+    GBStreak.miss(); return;
   }
+  GBStreak.miss();   // no dio a nada
 }
 function startReload() {
   if (game.reloading > 0 || game.mag === V.mag) return;
@@ -878,7 +880,7 @@ function hitTarget(t, zone, point) {
   popDamage(point, zone === "head" ? `${dmg} ✦` : `${dmg}`, zone === "head" ? "#ffd24d" : "#fff");
   hitSound(zone, t.hp <= 0 && !t.dead);
   if (t.hp <= 0 && !t.dead) {
-    t.dead = true; game.kills++; t.state = "fall"; t.fallT = 0;
+    t.dead = true; game.kills++; t.state = "fall"; t.fallT = 0; GBStreak.hit();
     const rt = t.visibleAt != null ? game.t - t.visibleAt : null;
     if (rt != null) game.reactions.push(rt);
     feed(`${zone === "head" ? "HEADSHOT" : "Kill"}${rt != null ? ` · ${Math.round(rt * 1000)} ms` : ""}`);
@@ -997,14 +999,14 @@ function updateTargets(dt) {
     if (t.state === "enter") {
       t.u = Math.min(1, t.u + t.speed * dt / t.len);
       if (t.u >= 1) {
-        if (t.kind === "cross") { t.state = "gone"; game.escaped++; feed(T("Se escapó")); tone(200, 0.1, 0.5, 500, 120); }
+        if (t.kind === "cross") { t.state = "gone"; game.escaped++; GBStreak.miss(); feed(T("Se escapó")); tone(200, 0.1, 0.5, 500, 120); }
         else t.state = "hold";
       }
     } else if (t.state === "hold") {
       t.hold -= dt; if (t.hold <= 0) t.state = "leave";
     } else if (t.state === "leave") {
       t.u -= t.speed * dt / t.len;
-      if (t.u <= 0) { t.u = 0; t.state = "gone"; game.escaped++; feed(T("Se escapó")); tone(200, 0.1, 0.5, 500, 120); }
+      if (t.u <= 0) { t.u = 0; t.state = "gone"; game.escaped++; GBStreak.miss(); feed(T("Se escapó")); tone(200, 0.1, 0.5, 500, 120); }
     } else if (t.state === "fall") {
       t.fallT += dt; t.obj.card.rotation.x = -Math.min(Math.PI / 2, t.fallT * 9);
       if (t.fallT > 0.6) t.state = "gone";
@@ -1129,6 +1131,7 @@ function start() {
     shots: 0, hits: 0, heads: 0, kills: 0, escaped: 0, preciseShots: 0, reactions: [], spawned: 0, nextSpawn: 1.0, active: [] });
   decals.splice(0).forEach(d => scene.remove(d));
   resetFlash();
+  GBStreak.start({ tiers: "short" });   // racha de kills: niveles más cortos (hay menos blancos por partida)
   show(null); hud(true); lock(); last = performance.now();
   // 3 · 2 · 1 · ¡YA!: puedes moverte y apuntar, pero no salen blancos ni cuentan los disparos
   GBCountdown.start(n => n ? tone(660, 0.12, 2.2, 3200, 660, "sine") : tone(1320, 0.22, 2.6, 5000, 1320, "sine"));
@@ -1136,7 +1139,7 @@ function start() {
 function pause() { game.paused = true; for (const k in keys) keys[k] = false; show("pause"); }
 function resume() { game.paused = false; show(null); lock(); last = performance.now(); }
 function end() {
-  GBCountdown.cancel();
+  GBCountdown.cancel(); GBStreak.stop();
   FL.blind = 0; FL.state = "idle"; flashObj.visible = false; $("flashFx").style.opacity = "0";
   game.running = false; hud(false); if (document.pointerLockElement) document.exitPointerLock();
   const acc = game.shots ? Math.round(100 * game.hits / game.shots) : 0;
