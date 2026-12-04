@@ -202,10 +202,9 @@ html.ug .srow { background: rgba(255,255,255,.025); }
 html.ug .srow:nth-of-type(even) { background: rgba(255,255,255,.05); }
 html.ug .srow .sl { color: var(--ug-ink); }
 html.ug .segset button { background: rgba(255,255,255,.03) !important; color: var(--ug-mute) !important; border: 1px solid var(--ug-line) !important; border-radius: 0 !important; font-weight: 600 !important; }
-html.ug .segset button + button { border-left: 0 !important; }
+html.ug .segset button + button { margin-left: -1px !important; }
 html.ug .segset button:hover { color: var(--ug-ink) !important; background: rgba(255,255,255,.07) !important; }
-html.ug .segset button.on { background: rgba(172,255,60,.16) !important; color: var(--ug-green) !important; border-color: rgba(172,255,60,.55) !important; }
-html.ug .segset button.on + button { border-left: 0 !important; }
+html.ug .segset button.on { background: rgba(172,255,60,.16) !important; color: var(--ug-green) !important; border-color: rgba(172,255,60,.55) !important; z-index: 1; }
 html.ug .sval .rv { color: var(--ug-ink); }
 html.ug .xhPrev { border-color: var(--ug-line2); }
 html.ug .xhLbl { color: var(--ug-mute); }
