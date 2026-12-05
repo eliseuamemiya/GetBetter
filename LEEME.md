@@ -44,8 +44,8 @@ a `%LOCALAPPDATA%\AimTrainer\ajustes.json` vía `POST /api/settings`, y el servi
 - Copia del proyecto anterior: `..\Copias de seguridad\2026-12-02 antes de Underground`.
 
 ## Música de inicio
-`intro.js` + `intro-sound.js` (Content/intro open.wav → `assets/intro.m4a` con `assets/wav2m4a.cs`, el
-codificador AAC de Windows; 10 MB → 1.4 MB). Suena en bucle desde que se abre el programa, al 50%; pasa por
+`intro.js` + `intro-sound.js` (Content/intro get better.wav, 82 s → `assets/intro.m4a` con `assets/wav2m4a.cs`, el
+codificador AAC de Windows; 14.5 MB → 2 MB). Suena en bucle desde que se abre el programa, al 50%; pasa por
 un filtro paso-bajo (WebAudio) para que al entrar en el Peek Range se apague "ahogándose" (20 kHz → 250 Hz en
 ~1 s mientras baja el volumen). `clicks.js`: clic ligero al pulsar botones, modos y muestras (respeta el
 volumen de Ajustes). Se silencia con el icono del

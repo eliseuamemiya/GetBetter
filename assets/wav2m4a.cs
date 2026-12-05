@@ -1,5 +1,9 @@
 // Convierte un WAV a M4A (AAC) usando el codificador de Windows (Media Foundation), sin instalar nada.
-// Compilar: ver assets/convert-audio.ps1
+// Compilar (PowerShell, con el C# de .NET Framework 4 que trae Windows):
+//   $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"; $wm = "$env:WINDIR\System32\WinMetadata"
+//   & "$fw\csc.exe" /out:wav2m4a.exe "/r:$fw\System.Runtime.dll" "/r:$fw\System.Runtime.WindowsRuntime.dll" `
+//     "/r:$wm\Windows.Foundation.winmd" "/r:$wm\Windows.Media.winmd" "/r:$wm\Windows.Storage.winmd" wav2m4a.cs
+// Usar: wav2m4a.exe "..\Content\intro get better.wav" intro.m4a   y luego   node embed-audio.js (ver allí)
 using System;
 using System.Threading;
 using Windows.Foundation;

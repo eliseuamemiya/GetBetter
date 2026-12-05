@@ -1,4 +1,4 @@
-/* Música de inicio de GetBetter (intro-sound.js, ~59 s, AAC), en bucle mientras estás en el menú.
+/* Música de inicio de GetBetter (intro-sound.js, ~82 s, AAC), en bucle mientras estás en el menú.
    - Empieza al abrir el programa, al 50% de volumen.
    - Se silencia con el icono del altavoz del menú o en ⚙ Ajustes → Sonido (se recuerda).
    - Se corta con un fundido si tocas el reproductor de Spotify, si Spotify empieza a sonar o al empezar
