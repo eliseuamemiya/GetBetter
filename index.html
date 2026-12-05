@@ -15,7 +15,7 @@
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
   #hud { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 28px;
     font-variant-numeric: tabular-nums; pointer-events: none; color: #22252b; }
-  #hud div { text-align: center; } #hud b { display: block; font-size: 22px; }
+  #hud { contain: layout style; } #hud div { text-align: center; } #hud b { display: block; font-size: 22px; }
   #hud span { color: #6b7280; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
   #fps { position: fixed; right: 10px; bottom: 8px; color: #6b7280; font-size: 11px; pointer-events: none; }
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -61,6 +61,7 @@
 <script src="i18n.js"></script>
 <script src="countdown.js"></script>
 <script src="streak.js"></script>
+<script src="display.js"></script>
 <script src="swatches.js"></script>
 <script src="host.js"></script>
 <script src="clicks.js"></script>
@@ -76,7 +77,7 @@
   <div><b id="hTime">60.0</b><span>Tiempo</span></div>
   <div><b id="hScore">0</b><span>Score</span></div>
   <div><b id="hAcc">100%</b><span>Precisión</span></div>
-  <div><b id="hKps">0.00</b><span>Kills/s</span></div>
+  <div><b id="hKps">0.0</b><span>Kills/s</span></div>
 </div>
 <div id="fps"></div>
 
@@ -170,6 +171,10 @@
         <div class="srow"><span class="sl">Animaciones</span><div class="sc"><select id="motion" class="seg"><option value="auto">Según Windows</option><option value="full">Completas</option><option value="reduced">Mínimas</option></select></div></div>
         <div class="srow"><span class="sl">Rachas (combo)</span><div class="sc"><select id="streakOn" class="seg"><option value="1">Activadas</option><option value="0">Desactivadas</option></select><span class="info" id="streakNote"></span></div></div>
       </div>
+      <div class="sgroup"><h2>Pantalla</h2>
+        <div class="srow"><span class="sl">Resolución</span><div class="sc"><select id="resSel"></select><span class="info">Se dibuja a esa resolución y se estira a toda la pantalla, como en Valorant. Más baja = más FPS.</span></div></div>
+        <div class="srow"><span class="sl">Contador de FPS</span><div class="sc"><select id="fpsOn" class="seg"><option value="1">Visible</option><option value="0">Oculto</option></select></div></div>
+      </div>
       <div class="sgroup"><h2>Colores</h2>
         <div class="srow"><span class="sl">Color de los blancos</span><div class="sc"><input id="tColor" type="color"><span class="swatches" data-for="tColor" data-presets="target"></span></div></div>
         <div class="srow"><span class="sl">Color del fondo</span><div class="sc"><input id="bgColor" type="color"><span class="swatches" data-for="bgColor"></span></div></div>
@@ -255,6 +260,7 @@ document.addEventListener("gb-lang", () => { S.lang = GBI18n.lang; loadUI(); syn
 document.addEventListener("gb-crosshair", e => { S.xh = e.detail; });
 document.addEventListener("gb-motion", () => { S.motion = store.get("aim.settings", {}).motion; });
 document.addEventListener("gb-streak", () => { S.streakOn = store.get("aim.settings", {}).streakOn; });
+document.addEventListener("gb-display", () => { const st = store.get("aim.settings", {}); S.res = st.res; S.fpsOn = st.fpsOn; });
 document.addEventListener("gb-theme", () => {
   const st = store.get("aim.settings", {}); S.uiTheme = st.uiTheme; S.bgColor = st.bgColor || S.bgColor;
   $("bgColor").value = S.bgColor; $("bgColor").dispatchEvent(new Event("input"));
@@ -272,13 +278,15 @@ document.querySelectorAll(".mode[data-mode]").forEach(m => m.addEventListener("c
 const cv = $("c");
 const ctx = cv.getContext("2d", { alpha: false, desynchronized: true });
 let W = 0, H = 0, DPR = 1, F = 1; // F = distancia focal en px
+// resolución de Ajustes → Pantalla (display.js): el lienzo se dibuja a ese tamaño y el CSS lo estira a toda la
+// ventana. El FOV vertical no cambia; con 4:3 se ve menos a los lados y todo se ensancha, como en Valorant.
 function resize() {
-  DPR = window.devicePixelRatio || 1;
-  W = Math.round(innerWidth * DPR); H = Math.round(innerHeight * DPR);
+  const r = GBDisplay.size();
+  W = r.w; H = r.h; DPR = H / innerHeight;          // DPR = píxeles del lienzo por píxel de pantalla (grosor de líneas)
   cv.width = W; cv.height = H;
   F = (H / 2) / Math.tan(VFOV / 2);
 }
-addEventListener("resize", resize); resize();
+GBDisplay.onChange(resize); resize();
 
 /* ================== Cámara e input crudo ================== */
 const cam = { yaw: 0, pitch: 0 };
@@ -517,7 +525,7 @@ function burst(t) {
 }
 
 /* ================== Bucle ================== */
-let last = performance.now(), fpsAcc = 0, fpsN = 0, fpsT = 0;
+let last = performance.now();
 function update(dt) {
   if (!game.running || game.paused) return;
   if (GBCountdown.active()) { GBCountdown.update(dt); return; }   // puedes mover la mira, pero nada se mueve ni cuenta
@@ -539,8 +547,10 @@ function update(dt) {
     else if ((game.offT += dt) > 0.25 && (game.trackRun > 0 || GBStreak.count)) { game.trackRun = 0; GBStreak.miss(); }
     humSet(t.hot);   // suena solo con la mira encima
   }
-  for (const p of game.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
-  game.particles = game.particles.filter(p => p.life > 0);
+  // partículas: se actualizan y se quitan las apagadas sin crear una lista nueva en cada fotograma
+  const ps = game.particles; let pn = 0;
+  for (const p of ps) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life > 0) ps[pn++] = p; }
+  ps.length = pn;
   if (game.dur > 0 && game.t >= game.dur) { game.t = game.dur; endGame(); }
 }
 
@@ -592,14 +602,16 @@ function polyPath(pts) {
   return true;
 }
 
+let worldCols = { bg: null };   // colores de la sala, calculados solo cuando cambia el color de fondo
 function drawWorld() {
   const bg = S.bgColor || DEFAULTS.bgColor;
-  ctx.fillStyle = shade(bg, -0.06); ctx.fillRect(0, 0, W, H);
+  if (worldCols.bg !== bg) worldCols = { bg, base: shade(bg, -0.06), edge: shade(bg, -0.22), faces: FACES.map(f => shade(bg, f.k)) };
+  ctx.fillStyle = worldCols.base; ctx.fillRect(0, 0, W, H);
   // la cámara está dentro de una caja convexa: las caras no se tapan entre sí
-  for (const f of FACES) if (polyPath(f.p)) { ctx.fillStyle = shade(bg, f.k); ctx.fill(); }
+  for (let i = 0; i < FACES.length; i++) if (polyPath(FACES[i].p)) { ctx.fillStyle = worldCols.faces[i]; ctx.fill(); }
   // aristas (esquinas) marcadas suavemente
   const { x0, x1, y0, y1, z0, z1 } = ROOM;
-  ctx.strokeStyle = shade(bg, -0.22); ctx.lineWidth = 1.5 * DPR; ctx.beginPath();
+  ctx.strokeStyle = worldCols.edge; ctx.lineWidth = 1.5 * DPR; ctx.beginPath();
   for (const x of [x0, x1]) for (const y of [y0, y1]) line3([x, y, z0], [x, y, z1]);
   for (const z of [z0, z1]) {
     line3([x0, y0, z], [x1, y0, z]); line3([x0, y1, z], [x1, y1, z]);
@@ -608,27 +620,36 @@ function drawWorld() {
   ctx.stroke();
 }
 
-function drawTargets() {
-  const list = game.targets.map(t => ({ t, c: toCam(t.x, t.y, t.z) })).filter(o => o.c[2] > NEAR).sort((a, b) => b.c[2] - a.c[2]);
-  // sombras suaves proyectadas en la pared del fondo (dan profundidad)
-  for (const { t } of list) {
-    const c = toCam(t.x + 0.25, t.y - 0.35, BACK_Z - 0.01);
-    if (c[2] <= NEAR) continue;
-    const [sx, sy] = project(c), r = F * t.r * 1.15 / c[2];
-    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r);
-    g.addColorStop(0, "rgba(0,0,0,0.16)"); g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+/* Rendimiento: el degradado de cada color se crea UNA vez, en un círculo de radio 1 centrado en 0,0, y se
+   dibuja escalándolo con setTransform. Crear degradados en cada fotograma llenaba la memoria de objetos y
+   provocaba recolecciones de basura de varios ms (tirones tras un rato de partida). */
+const ballGrads = new Map();
+function ballGradient(col) {
+  let g = ballGrads.get(col);
+  if (!g) {
+    if (ballGrads.size > 12) ballGrads.clear();
+    g = ctx.createRadialGradient(-0.3, -0.35, 0.05, 0, 0, 1);
+    g.addColorStop(0, shade(col, 0.12)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -0.35));
+    ballGrads.set(col, g);
   }
-  // esferas mate: sombreado difuso, sin brillo especular
-  for (const { t, c } of list) {
-    const [sx, sy] = project(c);
+  return g;
+}
+const drawList = [];
+const byDepth = (a, b) => b.c[2] - a.c[2];
+function drawTargets() {
+  drawList.length = 0;
+  for (const t of game.targets) { const c = toCam(t.x, t.y, t.z); if (c[2] > NEAR) drawList.push({ t, c }); }
+  if (drawList.length > 1) drawList.sort(byDepth);
+  // esferas mate: sombreado difuso, sin brillo especular ni sombra
+  for (const { t, c } of drawList) {
+    const sx = W / 2 + F * c[0] / c[2], sy = H / 2 - F * c[1] / c[2];
     const r = F * t.r / c[2];
     const col = (game.mode === "tracking" && t.hot) ? shade(S.tColor, 0.35) : S.tColor;
-    const g = ctx.createRadialGradient(sx - r * 0.3, sy - r * 0.35, r * 0.05, sx, sy, r);
-    g.addColorStop(0, shade(col, 0.12)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -0.35));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.setTransform(r, 0, 0, r, sx, sy);
+    ctx.fillStyle = ballGradient(col); ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
     // contorno oscuro del mismo tono: los colores claros (como el verde) se leen bien sobre fondo claro
-    ctx.lineWidth = Math.max(1.5, r * 0.07); ctx.strokeStyle = shade(col, -0.6); ctx.stroke();
+    ctx.lineWidth = Math.max(1.5, r * 0.07) / r; ctx.strokeStyle = shade(col, -0.6); ctx.stroke();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     // Tracking: con la mira encima, un anillo que "late" alrededor de la bola
     if (game.mode === "tracking" && t.hot) {
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * Math.PI * 2 * 3);   // 3 latidos por segundo
@@ -645,10 +666,16 @@ function drawTargets() {
   }
   ctx.globalAlpha = 1;
 }
+// tono más claro (k > 0) u oscuro (k < 0); se guarda el resultado para no crear textos nuevos en cada fotograma
+const shadeCache = new Map();
 function shade(hex, k) {
+  const key = hex + k; let s = shadeCache.get(key);
+  if (s) return s;
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   const f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k);
-  return `rgb(${f(r)},${f(g)},${f(b)})`;
+  s = `rgb(${f(r)},${f(g)},${f(b)})`;
+  if (shadeCache.size > 200) shadeCache.clear();
+  shadeCache.set(key, s); return s;
 }
 
 function drawCrosshair() {
@@ -658,12 +685,17 @@ function drawCrosshair() {
   GBCrosshair.draw(ctx, Math.round(W / 2), Math.round(H / 2), H / 1080, null, onTarget ? "#acff3c" : null);
 }
 
+// el marcador solo se toca cuando un valor cambia: escribirlo en cada fotograma obligaba al navegador a
+// recalcular estilos y maquetar la página 144 veces por segundo
+const hudLast = {};
+function hudSet(id, v) { if (hudLast[id] !== v) { hudLast[id] = v; $(id).textContent = v; } }
 function drawHUD() {
-  const r = summary();
-  $("hTime").textContent = game.dur > 0 ? Math.max(0, game.dur - game.t).toFixed(1) : game.t.toFixed(0);
-  $("hScore").textContent = r.score;
-  $("hAcc").textContent = r.acc + "%";
-  $("hKps").textContent = game.mode === "tracking" ? "—" : r.kps;
+  const shots = game.hits + game.misses, tracking = game.mode === "tracking";
+  hudSet("hTime", game.dur > 0 ? Math.max(0, game.dur - game.t).toFixed(1) : game.t.toFixed(0));
+  hudSet("hScore", String(Math.max(0, Math.round(game.score))));
+  hudSet("hAcc", (tracking ? Math.round(100 * game.onTime / Math.max(game.totalTime, 1e-6)) : (shots ? Math.round(100 * game.hits / shots) : 0)) + "%");
+  // golpes por segundo: con 1 decimal cambia mucho menos que con 2 y se lee igual de bien en directo
+  hudSet("hKps", tracking ? "—" : (game.hits / Math.max(game.t, 1e-6)).toFixed(1));
 }
 
 let lastRender = 0;
@@ -677,8 +709,7 @@ function frame(now) {
   update(dt);
   drawWorld();
   if (game.running) { drawTargets(); drawCrosshair(); drawHUD(); }
-  fpsAcc += dt; fpsN++;
-  if (now - fpsT > 500) { $("fps").textContent = `${Math.round(fpsN / fpsAcc)} FPS${rawSupported ? " · raw input" : ""}`; fpsAcc = 0; fpsN = 0; fpsT = now; }
+  GBDisplay.frame(now, rawSupported ? " · raw input" : "");   // contador de FPS (se puede ocultar en Ajustes)
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

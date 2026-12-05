@@ -12,7 +12,7 @@ if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
 New-Item -ItemType Directory -Force "$tmp\web\vendor" | Out-Null
 
 # 1. Archivos del juego (sin el .blend ni el .glb: el modelo ya va dentro de glock-model.js)
-Copy-Item "$app\index.html", "$app\range.html", "$app\glock-model.js", "$app\spotify.js", "$app\persist.js", "$app\shot-sound.js", "$app\countdown.js", "$app\streak.js", "$app\swatches.js", "$app\host.js", "$app\intro.js", "$app\intro-sound.js", "$app\clicks.js", "$app\crosshair.js", "$app\settings-ui.js", "$app\i18n.js", "$app\uitheme.js", "$app\theme-underground.css" "$tmp\web"
+Copy-Item "$app\index.html", "$app\range.html", "$app\glock-model.js", "$app\spotify.js", "$app\persist.js", "$app\shot-sound.js", "$app\countdown.js", "$app\streak.js", "$app\display.js", "$app\swatches.js", "$app\host.js", "$app\intro.js", "$app\intro-sound.js", "$app\clicks.js", "$app\crosshair.js", "$app\settings-ui.js", "$app\i18n.js", "$app\uitheme.js", "$app\theme-underground.css" "$tmp\web"
 Copy-Item "$app\vendor\three.min.js", "$app\vendor\GLTFLoader.js", "$app\vendor\three-LICENSE.txt" "$tmp\web\vendor"
 Copy-Item "$app\theme.css", "$app\favicon.png" "$tmp\web"
 New-Item -ItemType Directory -Force "$tmp\web\fonts" | Out-Null

@@ -23,7 +23,7 @@
   const motion = () => { const m = load().motion; return m === "full" || m === "reduced" ? m : "auto"; };
   const applyMotion = () => { const m = motion(); document.documentElement.classList.toggle("gb-reduced", m === "reduced" || (m === "auto" && !!mq && mq.matches)); };
   applyMotion();
-  if (mq && mq.addEventListener) mq.addEventListener("change", applyMotion);
+  if (mq && mq.addEventListener) mq.addEventListener("change", () => { applyMotion(); document.dispatchEvent(new Event("gb-motion")); });
   // Lo decorativo (brillo de "Better", tarjetas escalonadas) solo la primera vez que se ve el menú
   // en cada apertura del programa; después el menú aparece directo.
   try {

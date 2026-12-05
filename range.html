@@ -16,6 +16,7 @@
   #top div { text-align: center; } #top b { display: block; font-size: 22px; }
   #top span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
   #ammo { right: 28px; bottom: 22px; text-align: right; }
+  #fps { position: fixed; right: 10px; bottom: 4px; color: #6b7280; font-size: 11px; pointer-events: none; z-index: 3; }
   #ammo b { font-size: 40px; } #ammo span { font-size: 18px; opacity: .7; }
   #ammo div { font-size: 11px; letter-spacing: .1em; opacity: .8; }
   #speed { left: 50%; bottom: 26px; transform: translateX(-50%); width: 260px; text-align: center; }
@@ -66,6 +67,7 @@
 <script src="i18n.js"></script>
 <script src="countdown.js"></script>
 <script src="streak.js"></script>
+<script src="display.js"></script>
 <script src="swatches.js"></script>
 <script src="host.js"></script>
 <script src="clicks.js"></script>
@@ -75,6 +77,7 @@
 <body>
 <canvas id="gl"></canvas>
 <canvas id="xh"></canvas>
+<div id="fps"></div>
 
 <div id="top" class="hud hidden">
   <div><b id="hLeft">30</b><span>Restantes</span></div>
@@ -179,6 +182,10 @@
         <div class="srow"><span class="sl">Estilo</span><div class="sc"><select id="uiTheme" class="seg"><option value="underground">Underground — oscuro</option><option value="classic">Clásico — claro</option></select></div></div>
         <div class="srow"><span class="sl">Animaciones</span><div class="sc"><select id="motion" class="seg"><option value="auto">Según Windows</option><option value="full">Completas</option><option value="reduced">Mínimas</option></select></div></div>
         <div class="srow"><span class="sl">Rachas (combo)</span><div class="sc"><select id="streakOn" class="seg"><option value="1">Activadas</option><option value="0">Desactivadas</option></select><span class="info" id="streakNote"></span></div></div>
+      </div>
+      <div class="sgroup"><h2>Pantalla</h2>
+        <div class="srow"><span class="sl">Resolución</span><div class="sc"><select id="resSel"></select><span class="info">Se dibuja a esa resolución y se estira a toda la pantalla, como en Valorant. Más baja = más FPS.</span></div></div>
+        <div class="srow"><span class="sl">Contador de FPS</span><div class="sc"><select id="fpsOn" class="seg"><option value="1">Visible</option><option value="0">Oculto</option></select></div></div>
       </div>
       <div class="sgroup"><h2>Gráficos</h2>
         <div class="srow"><span class="sl">Calidad</span><div class="sc"><select id="quality" class="seg">
@@ -299,15 +306,20 @@ const vmCam = new THREE.PerspectiveCamera(54, 16 / 9, 0.01, 10);
 
 const xh = $("xh"), xctx = xh.getContext("2d");
 let W = 0, H = 0, DPR = 1;
+// W, H = tamaño de la ventana en px de CSS (para colocar textos sobre la escena).
+// El búfer de dibujo: resolución elegida en Ajustes → Pantalla (display.js), estirada a toda la ventana;
+// con "Nativa", la de la ventana (x2 como mucho en "Calidad", x1 en "Rendimiento").
 function resize() {
-  DPR = HQ ? Math.min(2, window.devicePixelRatio || 1) : 1;   // en "perf" se renderiza a resolución nativa x1
   W = innerWidth; H = innerHeight;
-  renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
-  camera.aspect = W / H; camera.updateProjectionMatrix();
-  vmCam.aspect = W / H; vmCam.updateProjectionMatrix();
-  xh.width = W * DPR; xh.height = H * DPR;
+  const r = GBDisplay.size();
+  if (r.native) { DPR = HQ ? Math.min(2, window.devicePixelRatio || 1) : 1; renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); }
+  else { DPR = r.h / H; renderer.setPixelRatio(1); renderer.setSize(r.w, r.h, false); }
+  const bw = r.native ? W * DPR : r.w, bh = r.native ? H * DPR : r.h;
+  camera.aspect = bw / bh; camera.updateProjectionMatrix();   // FOV vertical fijo: 4:3 ve menos a los lados
+  vmCam.aspect = bw / bh; vmCam.updateProjectionMatrix();
+  xh.width = Math.round(bw); xh.height = Math.round(bh);
 }
-addEventListener("resize", resize); resize();
+GBDisplay.onChange(resize); resize();
 
 /* ---------- Sala de entrenamiento minimalista (diseño original) ----------
    Todo blanco, con sombras suaves y aristas finas para que se lea la geometría.
@@ -1298,6 +1310,7 @@ function frame(now) {
   renderer.clear(); renderer.render(scene, camera);
   if (game.running) { renderer.clearDepth(); renderer.render(vmScene, vmCam); }
   drawCrosshair(); drawHud();
+  GBDisplay.frame(now);   // contador de FPS (se puede ocultar en Ajustes)
   requestAnimationFrame(frame);
 }
 
@@ -1307,18 +1320,24 @@ function drawCrosshair() {
   // mira estática de crosshair.js (no se abre al moverte ni al disparar; la dispersión sigue existiendo)
   GBCrosshair.draw(xctx, Math.round(xh.width / 2), Math.round(xh.height / 2), xh.height / 1080);
 }
+// el marcador solo se toca cuando un valor cambia (escribirlo en cada fotograma obligaba a recalcular estilos)
+const hudLast = {};
+function hudSet(id, prop, v) {
+  const k = id + prop; if (hudLast[k] === v) return; hudLast[k] = v;
+  if (prop === "text") $(id).textContent = v; else $(id).style[prop] = v;
+}
 function drawHud() {
   if (!game.running) return;
-  $("hLeft").textContent = Math.max(0, RS.count - game.spawned + game.active.length);
-  $("hKills").textContent = game.kills;
-  $("hHs").textContent = (game.hits ? Math.round(100 * game.heads / game.hits) : 0) + "%";
-  $("hRt").textContent = game.reactions.length ? Math.round(1000 * game.reactions[game.reactions.length - 1]) + " ms" : "—";
-  $("aMag").textContent = game.mag === Infinity ? "∞" : game.reloading > 0 ? "··" : game.mag;
+  hudSet("hLeft", "text", String(Math.max(0, RS.count - game.spawned + game.active.length)));
+  hudSet("hKills", "text", String(game.kills));
+  hudSet("hHs", "text", (game.hits ? Math.round(100 * game.heads / game.hits) : 0) + "%");
+  hudSet("hRt", "text", game.reactions.length ? Math.round(1000 * game.reactions[game.reactions.length - 1]) + " ms" : "—");
+  hudSet("aMag", "text", game.mag === Infinity ? "∞" : game.reloading > 0 ? "··" : String(game.mag));
   const f = Math.min(1, speed() / V.runSpeed), ok = isPrecise();
-  $("spdFill").style.width = (f * 100) + "%"; $("spdFill").style.background = ok ? "var(--ok)" : "var(--accent)";
-  $("spdDz").style.left = (V.deadzone * 100) + "%";
-  $("spdLbl").textContent = ok ? T("PRECISO") : T("MOVIÉNDOTE · {0} m/s", speed().toFixed(1));
-  $("spdLbl").style.color = ok ? "var(--ok)" : "var(--accent)";
+  hudSet("spdFill", "width", Math.round(f * 100) + "%"); hudSet("spdFill", "background", ok ? "var(--ok)" : "var(--accent)");
+  hudSet("spdDz", "left", (V.deadzone * 100) + "%");
+  hudSet("spdLbl", "text", ok ? T("PRECISO") : T("MOVIÉNDOTE · {0} m/s", speed().toFixed(1)));
+  hudSet("spdLbl", "color", ok ? "var(--ok)" : "var(--accent)");
 }
 requestAnimationFrame(frame);
 </script>

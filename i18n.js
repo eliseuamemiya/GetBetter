@@ -82,6 +82,10 @@
     "En el blanco": ["On target", "No alvo"], "Rachas (combo)": ["Streaks (combo)", "Sequências (combo)"],
     "Activadas": ["On", "Ativadas"], "Desactivadas": ["Off", "Desativadas"],
     "Con Animaciones en Mínimas no se muestran.": ["Hidden while Animations is set to Minimal.", "Não aparecem com Animações em Mínimas."],
+    "Pantalla": ["Display", "Tela"], "Resolución": ["Resolution", "Resolução"], "Contador de FPS": ["FPS counter", "Contador de FPS"],
+    "Visible": ["Shown", "Visível"], "Oculto": ["Hidden", "Oculto"], "Nativa ({0})": ["Native ({0})", "Nativa ({0})"], "estirada": ["stretched", "esticada"],
+    "Se dibuja a esa resolución y se estira a toda la pantalla, como en Valorant. Más baja = más FPS.": ["Rendered at that resolution and stretched to fill the screen, like in Valorant. Lower = more FPS.", "Renderiza nessa resolução e estica para a tela inteira, como no Valorant. Mais baixa = mais FPS."],
+    "Tu Windows tiene las animaciones quitadas: con Animaciones en Según Windows no se muestran.": ["Windows animations are off on this PC, so with Animations set to Follow Windows they're hidden.", "O seu Windows está com as animações desligadas: com Animações em Seguir o Windows não aparecem."],
     // mira (crosshair.js)
     "Código de mira de Valorant": ["Valorant crosshair code", "Código de mira do Valorant"],
     "Importar": ["Import", "Importar"], "Copiar código": ["Copy code", "Copiar código"], "Por defecto": ["Default", "Padrão"],

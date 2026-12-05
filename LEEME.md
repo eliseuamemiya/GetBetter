@@ -78,6 +78,16 @@ tareas la muestre como GetBetter y no la agrupe con Edge. Los objetos `Icon` se 
 - Peek Range fusiona todo el escenario estático: ~85 draw calls (antes ~850), 5 faroles con luz real.
 - Gráficos "Rendimiento" por defecto: resolución x1 y sombras 1024. "Calidad" se elige en el menú.
 - Modo reposo en todas las páginas: fuera de partida ~15 fps; sin foco (jugando a Valorant) no dibuja nada.
+- Modos 2D sin basura por fotograma: los degradados de las bolas se crean una vez por color (radio 1, escalados
+  con `setTransform`), los colores de la sala se calculan solo al cambiar el fondo y las partículas se
+  actualizan en el sitio. Antes se creaban ~700 degradados/s y saltaban recolecciones de memoria de varios ms
+  (tirones tras un rato en modo infinito). Las bolas ya no tienen sombra.
+- Marcadores (2D y Peek Range): solo se escriben cuando cambia un valor; antes se reescribían en cada fotograma
+  y el navegador recalculaba estilos y maquetaba la página a 144 Hz.
+- **Pantalla** (`display.js`, Ajustes → Gráficos): resolución de renderizado (Nativa, 3840×2160, 2560×1440,
+  1920×1080, 1680×1050, 1600×900, 1440×1080, 1280×1024, 1280×960, 1280×720, 1024×768) estirada a toda la
+  ventana como en Valorant (FOV vertical fijo: en 4:3 se ve menos a los lados y todo se ensancha). Se aplica al
+  momento. Contador de FPS visible/oculto. Guardado en `aim.settings.res` y `aim.settings.fpsOn`.
 
 ## Cómo abrirlo
 Doble clic en **AimTrainer.bat** → se abre como ventana propia (Chrome/Edge en modo app, sin barras).
@@ -109,7 +119,8 @@ guardan por tamaño, así que solo se comparan partidas con el mismo.
   los blancos), aparece el combo (COMBO ×12) y, al llegar a cada nivel, una palabra; un fallo lo reinicia. Cada
   nivel tiene su color, que comparten combo y palabra: blanco, cian, verde, amarillo, naranja, rojo, violeta y
   arcoíris (`#gbStreak[data-tier]` en theme.css). Se quitan en Ajustes → Gráficos → Rachas
-  (`aim.settings.streakOn`) y nunca salen con Animaciones en "Mínimas". Niveles: 5 ¡Bien! · 10
+  (`aim.settings.streakOn`) y nunca salen con animaciones reducidas: "Mínimas", o "Según Windows" con las
+  animaciones de Windows quitadas (clase `gb-reduced`). Niveles: 5 ¡Bien! · 10
   ¡Genial! · 15 ¡Brutal! · 20 ¡Increíble! · 30 ¡Espectacular! · 40 ¡Imparable! · 50 ¡Legendario! · 75 ¡Divino!
   (y se repite cada 25). En Tracking cuenta segundos seguidos sobre la bola (salirse >0.25 s la rompe). En el
   Peek Range cuenta kills, con niveles más cortos (3, 5, 7, 10…); un disparo que no da o un blanco que se escapa

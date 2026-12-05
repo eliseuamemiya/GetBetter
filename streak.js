@@ -8,7 +8,7 @@
      GBStreak.miss()  fallo: reinicia la racha
      GBStreak.stop()  al terminar
    Se puede quitar en ⚙ Ajustes → Gráficos → Rachas (aim.settings.streakOn = 0) y no se muestra nunca con
-   Animaciones en "Mínimas" (aim.settings.motion = "reduced").
+   animaciones reducidas: Animaciones en "Mínimas", o en "Según Windows" con las de Windows quitadas.
    Solo toca el DOM cuando cambia la racha: no añade trabajo por fotograma. */
 (function () {
   "use strict";
@@ -22,8 +22,9 @@
   let el, comboEl, lblEl, numEl, wEl, n = 0, opt = { unit: "hits", tiers: "long" }, wordAnim = null, visible = false;
   const reduced = () => document.documentElement.classList.contains("gb-reduced");
   const settings = () => { try { return JSON.parse(localStorage.getItem("aim.settings") || "{}"); } catch { return {}; } };
+  // con animaciones reducidas (Mínimas, o Según Windows con las de Windows quitadas: clase gb-reduced) no salen
   let enabled = true;
-  const readEnabled = () => { const s = settings(); enabled = s.streakOn !== 0 && s.streakOn !== "0" && s.motion !== "reduced"; };
+  const readEnabled = () => { const s = settings(); enabled = s.streakOn !== 0 && s.streakOn !== "0" && !reduced(); };
   readEnabled();
 
   function ensure() {
@@ -103,7 +104,10 @@
   // opción en Ajustes → Gráficos → Rachas
   function updateNote() {
     const note = document.getElementById("streakNote"); if (!note) return;
-    note.textContent = settings().motion === "reduced" ? T("Con Animaciones en Mínimas no se muestran.") : "";
+    const m = settings().motion;
+    note.textContent = !reduced() ? ""
+      : m === "reduced" ? T("Con Animaciones en Mínimas no se muestran.")
+      : T("Tu Windows tiene las animaciones quitadas: con Animaciones en Según Windows no se muestran.");
   }
   function onChange() { readEnabled(); updateNote(); if (!enabled) stop(); }
   document.addEventListener("gb-motion", onChange);
